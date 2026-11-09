@@ -802,11 +802,12 @@ tab order with three more focusables in it.
 
 **The dev environment moved, 2026-09-08.** The theme now runs on a Local
 (Flywheel) site at `E:\Local Sites\coweb`, served at `http://coweb.local/`,
-with `wp-content/themes/coweb` a junction back to the repo — the same
-arrangement the disposable SQLite rig used, and the same warning: never delete
-the site folder recursively without removing the link first. The rig still
-exists and is still the fastest surface for a pure template check, but anything
-touching mail, MySQL or real content belongs here now. Seeded by `seed.php`,
+and since 2026-11-09 this repository *is* `wp-content/themes/coweb` — a real
+clone inside the site folder, not a junction to a checkout elsewhere (the old
+`C:\Work\CoWeb-design-with-claude` link broke when that folder was moved).
+The flip side: deleting the site in Local deletes this checkout with it,
+including the gitignored deploy key pair. The disposable SQLite rig is gone;
+anything touching mail, MySQL or real content belongs here. Seeded by `seed.php`,
 kept one level above the webroot at `E:\Local Sites\coweb\seed.php` so nothing
 dev-only is ever web-served — it is idempotent, and **has to run twice on a
 fresh site**:
