@@ -1,0 +1,36 @@
+{#
+	ACF layout: child_pages — no Figma frame of its own.
+
+	A grid of the page's published children, built from parts the file
+	already has: `section-header` over the `project-card` grid of
+	`work-selected` / `work-archive`. Nothing is picked in ACF; the cards are
+	whatever `child_pages()` finds, so a new child page appears here on its own.
+	Its card reads the child's featured image, title and excerpt.
+
+	The heading is required by the layout, so the cards stay <h3> under the
+	section's <h2> and never skip a level.
+#}
+
+{% set children = child_pages() %}
+
+<section class="child-pages">
+	<div class="container child-pages__inner">
+
+		{% include 'partials/ui/section-header.twig' with {
+			eyebrow: section.eyebrow,
+			heading: section.heading,
+			intro: section.intro
+		} only %}
+
+		{% if children %}
+			<ul class="child-pages__list">
+				{% for child in children %}
+					<li>
+						{% include 'partials/ui/project-card.twig' with { post: child } only %}
+					</li>
+				{% endfor %}
+			</ul>
+		{% endif %}
+
+	</div>
+</section>

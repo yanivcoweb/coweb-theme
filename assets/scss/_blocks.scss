@@ -494,6 +494,35 @@
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// child-pages
+// ─────────────────────────────────────────────────────────────────────────────
+
+// No frame of its own: `work-selected`'s header-over-grid on the page's own
+// ground. Not raised like `work-selected` — on the plugins page it is the main
+// band under the hero, not a strip between two others.
+.child-pages {
+  @include section-spacing;
+
+  &__inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xl);
+  }
+
+  // The same pinned 1 / 2 columns as `work-selected` and `work-archive`, so a
+  // project card is the same size wherever it appears.
+  &__list {
+    display: grid;
+    gap: var(--space-2xl) var(--space-lg);
+    grid-template-columns: 1fr;
+
+    @include from($bp-tablet) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // error-page (404)
 // ─────────────────────────────────────────────────────────────────────────────
 

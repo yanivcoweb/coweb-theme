@@ -264,9 +264,42 @@ function coweb_reading_time( int $post_id ): int {
 	return max( 1, (int) ceil( count( (array) $words ) / 200 ) );
 }
 
+/**
+ * The published children of a page, in their Page Attributes order.
+ *
+ * Behind the `child_pages` section. Section partials are included
+ * `with … only`, so the partial cannot see the page it sits on; it asks the
+ * query instead, the same way the breadcrumbs do.
+ *
+ * @param int $parent_id Parent page; 0 means the page being viewed.
+ * @return array<int,\Timber\Post>
+ */
+function coweb_child_pages( int $parent_id = 0 ): array {
+	$parent_id = $parent_id ?: (int) get_queried_object_id();
+
+	if ( ! $parent_id ) {
+		return array();
+	}
+
+	return Timber\Timber::get_posts(
+		array(
+			'post_type'      => 'page',
+			'post_status'    => 'publish',
+			'post_parent'    => $parent_id,
+			'orderby'        => array(
+				'menu_order' => 'ASC',
+				'title'      => 'ASC',
+			),
+			'posts_per_page' => -1,
+			'no_found_rows'  => true,
+		)
+	)->to_array();
+}
+
 add_filter(
 	'timber/twig/functions',
 	static function ( array $functions ): array {
+		$functions['child_pages']  = array( 'callable' => 'coweb_child_pages' );
 		$functions['work_filters'] = array( 'callable' => 'coweb_work_filters' );
 		$functions['post_filters'] = array( 'callable' => 'coweb_post_filters' );
 

@@ -569,8 +569,24 @@ When implementing from Figma:
 
 ## Known state
 
-**The theme is built and compiles.** Seventeen section layouts, every one with a
-matching partial and block — the naming chain is unbroken end to end. Every
+**The theme is built and compiles.** Eighteen section layouts, every one with a
+matching partial and block — the naming chain is unbroken end to end.
+
+**`child_pages` is the eighteenth, 2026-11-10, and the only layout with no Figma
+frame.** It is `work-selected`'s section-header over the pinned 1 / 2 column
+grid of `project-card`s, on the page's own ground rather than raised. The cards
+are not picked in ACF: `child_pages()` (`inc/post-types.php`) returns the
+viewed page's published children in `menu_order`, and each card reads the
+child's featured image, title and excerpt — so a page with children needs both
+set on every child. It renders `/plugins/`, the parent of five plugin pages
+built from existing layouts only (hero, stat row, `media_full`, capabilities,
+text blocks, a download `cta_band`). Two things it needed elsewhere:
+
+- **The header marks a parent on its child pages.** `current_item_ancestor`
+  follows the *menu* tree, and the children are not menu items, so
+  `site-header.twig` also checks core's `current-page-ancestor` class.
+- **Five cards leave one alone on the second row's start edge** at 768 and up —
+  the orphan question again, now on a live page. Every
 screen has a template behind it: home, work index and single, about, contact,
 blog index/single/category, a generic content page, and 404.
 

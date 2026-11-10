@@ -355,6 +355,31 @@ function coweb_section_layouts(): array {
 			),
 		),
 
+		// ── child_pages ──────────────────────────────────────────────────────
+		// The cards are not picked here: they are the page's own published
+		// children, in their Page Attributes order. A new child page shows up
+		// on the parent without anyone remembering to add it — that is the
+		// point of making it a parent. Each card is the child's featured image,
+		// title and excerpt, through the same `project-card` the work grid uses.
+		'layout_child_pages' => array(
+			'key'        => 'layout_child_pages',
+			'name'       => 'child_pages',
+			'label'      => 'עמודי בן',
+			'display'    => 'block',
+			'sub_fields' => array_merge(
+				array(
+					coweb_field(
+						'child_pages_note',
+						'',
+						'',
+						'message',
+						array( 'message' => 'מציג כרטיס לכל עמוד בן שפורסם תחת העמוד הזה, לפי "סדר" בתכונות העמוד. התמונה והתקציר באים מהתמונה הראשית ומהתקציר של כל עמוד בן.' )
+					),
+				),
+				coweb_section_header_fields( 'child_pages' )
+			),
+		),
+
 		// ── cta_band ─────────────────────────────────────────────────────────
 		'layout_cta_band' => array(
 			'key'        => 'layout_cta_band',

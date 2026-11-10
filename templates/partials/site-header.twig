@@ -51,6 +51,12 @@
 				</button>
 			</div>
 
+			{#
+				`current_item_ancestor` follows the *menu* tree. A child page
+				that is not itself a menu item (every page under תוספים) only
+				gets core's `current-page-ancestor` class on its parent's item,
+				so that is checked too.
+			#}
 			{% if nav %}
 				<ul class="site-nav__list">
 					{% for item in nav.items %}
@@ -58,7 +64,7 @@
 							<a
 								class="site-nav__link"
 								href="{{ item.link }}"
-								{% if item.current or item.current_item_ancestor %}aria-current="page"{% endif %}
+								{% if item.current or item.current_item_ancestor or 'current-page-ancestor' in item.classes %}aria-current="page"{% endif %}
 							>{{ item.title }}</a>
 						</li>
 					{% endfor %}
