@@ -11,10 +11,6 @@
 		<p class="site-footer__copyright">© CoWeb {{ "now"|date("Y") }}</p>
 
 		<div class="site-footer__contact">
-			{% if linkedin %}
-				<a class="site-footer__link" href="{{ linkedin }}" target="_blank" rel="noopener">LinkedIn</a>
-			{% endif %}
-
 			{% if email %}
 				<a class="site-footer__link site-footer__link--ltr" href="mailto:{{ email }}">{{ email }}</a>
 			{% endif %}
