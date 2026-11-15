@@ -32,3 +32,4 @@ require_once COWEB_DIR . '/inc/assets.php';
 require_once COWEB_DIR . '/inc/meta.php';
 require_once COWEB_DIR . '/inc/acf-sections.php';
 require_once COWEB_DIR . '/inc/contact-form.php';
+require_once COWEB_DIR . '/inc/shop.php';

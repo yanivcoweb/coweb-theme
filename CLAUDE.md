@@ -24,6 +24,10 @@ preference.
    `right`, `text-align: right`, or `border-left`. See the RTL section below.
 3. **All content comes from ACF.** No text, image, or link is hardcoded in a
    Twig partial. If it appears on screen, an editor can change it.
+   There is exactly one documented exception, the shop: the words inside the
+   cart, the checkout, the account and "האתרים שלי" are WooCommerce's and the
+   coweb-licensing plugin's. See the Shop section. No Twig file gained a
+   hardcoded string for it.
 4. **ACF field groups are registered in PHP**, in `inc/acf-sections.php`. Never
    export/import JSON, never create fields in the admin UI.
 5. **Every `include` uses `with { … } only`.** No implicit variable inheritance
@@ -43,7 +47,8 @@ preference.
 | Deploy | GitHub Actions → rsync over SSH → Cloudways staging → production |
 
 Not used, deliberately: page builders, Bootstrap/Tailwind, jQuery for new code,
-any plugin that renders front-end markup we don't control.
+any plugin that renders front-end markup we don't control. WooCommerce is the
+one exception to the last, agreed 2026-11-10, on the terms in the Shop section.
 
 ---
 
@@ -152,10 +157,12 @@ inc/
   meta.php                     description, Open Graph, canonical, JSON-LD
   acf-sections.php             every field group, registered in PHP
   contact-form.php             own handler — no form plugin
+  shop.php                     WooCommerce inside the theme — see Shop
 templates/
   base.twig                    global shell
   page.twig                    flexible content loop — no hardcoded layout
   single-work.twig             extends page.twig; a case study is sections too
+  single-product.twig          a plugin's page in the shop — derived, not sections
   archive-work.twig            project grid + tag filters
   index.twig / archive.twig / single.twig / search.twig / 404.twig
   partials/
@@ -174,7 +181,9 @@ assets/scss/
   _layout.scss                 containers
   _ui.scss                     component primitives
   _blocks.scss                 section styles
+  _shop.scss                   WooCommerce and "האתרים שלי", from the tokens
   main.scss                    the only entry point
+woocommerce/checkout/          three template overrides, heading levels only
 assets/js/
   menu.js                      mobile drawer
   toc.js                       article TOC, only enqueued on posts
@@ -443,6 +452,131 @@ Rules for section partials:
   imports them from `E:\Local Sites\coweb\seed-media\` with
   `coweb_seed_image( $file, $alt )`, keyed by filename so a re-run never
   duplicates an attachment.
+
+---
+
+## Shop
+
+coweb.co.il sells its plugins through WooCommerce and the `coweb-licensing`
+plugin (repository `C:\Work\coweb-licensing`). Both render front-end markup
+this theme does not write, which the rules above forbid. Yaniv agreed the
+exception on 2026-11-10, on these terms — keep to them, or it stops being an
+exception and becomes a second design system:
+
+- **A shop page is still a `sections` page.** Cart, checkout and account are
+  a `page_hero` row an editor writes, then a `page_content` row, which prints
+  the page's own content — the `[woocommerce_cart]`, `[woocommerce_checkout]`
+  or `[woocommerce_my_account]` shortcode. `page_content` has no fields.
+  `page.twig` is unchanged, and a page without that row still shows nothing of
+  its content.
+- **Shortcodes, not the cart and checkout blocks.** The blocks are a React
+  app with their own stylesheet. A shortcode's templates can be overridden.
+- **None of WooCommerce's stylesheets load.** `inc/shop.php` empties
+  `woocommerce_enqueue_styles` and dequeues the block styles and select2.
+  `_shop.scss` draws everything from the tokens, and borrows the primitives
+  with `@extend` rather than restating them: a WooCommerce `.button` is the
+  theme's button (`.alt` is primary, the rest secondary), an `.input-text` is
+  a `form-field` control, the account tabs are `tag-chip`s. Its selectors are
+  WooCommerce's class names, not BEM blocks — the markup is not ours to name.
+- **Country and state are native selects.** selectWoo is dequeued, for the
+  reason the contact form's select is native.
+- **The plugin's own inline CSS is off.** `coweb-licensing` ships a few
+  neutral rules for themes that do not know it; the `cwl_account_css` filter
+  returns an empty string here and `.cwl-*` is styled in `_shop.scss`.
+- **Override a WooCommerce template only for something CSS cannot do.** There
+  are three, in `woocommerce/checkout/`, and each differs from the original by
+  one thing: `<h3>` became `<h2>`, because the checkout's headings sat
+  directly under the page's `<h1>`. They are copies of 11.2.2 — WooCommerce
+  lists outdated overrides under Status, so check there after an update.
+- **WooCommerce's scripts, jQuery included, load on shop pages only.** It
+  enqueues them site-wide; `inc/shop.php` dequeues them everywhere else. The
+  home page loads the same two theme scripts it did before.
+
+A product page is `single-product.php` + `single-product.twig`, and it is
+derived like a blog post rather than authored: the product's title and short
+description go to the `page_hero` partial, the description to `rich_text`, and
+`product_purchase()` prints WooCommerce's price and add-to-cart form in a
+`raised-card` panel. No gallery, tabs or related products — a plugin has no
+use for them. Without the router a product fell back to `single.twig` and
+rendered as an article, with a date, a reading time and a TOC.
+
+**Signing in and signing up are the Custom Login Users plugin** (repository
+`yanivcoweb/custom-login-user`, 1.9.0), which Yaniv asked for on 2026-11-11.
+It is a third source of markup this theme does not write, and it joins the
+exception on the shop's terms rather than getting its own:
+
+- **Its pages are `sections` pages too.** `/login/`, `/register/`,
+  `/set-password/`, `/password-lost/`, `/logged-out/` and
+  `/password-updated/` are a `page_hero` row and a `page_content` row, and the
+  form is the shortcode in the page's content. `tools/setup-login.php` in the
+  licensing repository creates them.
+- **Its stylesheet never loads.** The plugin enqueues it when a form renders,
+  after `wp_enqueue_scripts`, so `inc/shop.php` unregisters the handle
+  instead of dequeuing it. `.clu-*` is drawn in `_shop.scss` from the tokens:
+  its inputs are `form-field` controls, its submit is the primary button, the
+  server's answer under a form is a `form-notice`.
+- **No template is overridden.** The plugin lets a theme replace a form's
+  HTML from a `custom-login-users/` folder; CSS was enough, so there is none.
+  A copy would also miss whatever a plugin update adds to the form.
+- **One way in.** A signed-out visitor to the account goes to `/login/` and
+  comes back to where they were headed (`template_redirect` in
+  `inc/shop.php`), so WooCommerce's own sign-in and sign-up forms are no
+  longer reached. Its lost-password screens stay, because its emails link to
+  them.
+- **"No account yet?" under the form is page content**, a paragraph with the
+  class `clu-switch`, because the plugin's two forms do not link to each
+  other. An editor can change it; no Twig file holds it.
+- **A free plugin is not a product.** Since 2026-11-13 a free plugin is
+  downloaded with no sign-up, from its own `sections` page under "תוספים":
+  the button is that page's `cta_band` link, to the licensing plugin's public
+  download address. So the "הרשמה וקבלת מפתח" button, the `cwl_signup_url`
+  filter and the `.cwl-cta` rules are gone. `product_purchase()` still calls
+  the licensing plugin's `cwl_product_note()`, for the line a credit product
+  prints under its price: it hangs on the summary hook this theme does not
+  run.
+
+Looked at on `coweb.local`, 2026-11-13, signed out, at 375 and 1440:
+`/plugins/ai-content-agent/` (in the live theme and in this branch) and the
+Pro add-on's product page, `/product/ai-content-agent-pro/`. One `<h1>` each,
+no horizontal overflow; the product page shows the price, "הוספה לסל" and the
+description's two `<h2>` sections. Their words are written by
+`tools/setup-aica-pages.php` in the licensing repository.
+
+Looked at on `coweb.local`, 2026-11-12, signed out, at 390 and 1440: the
+sign-in, sign-up and lost-password pages and the free product's page (which
+no longer exists). One
+`<h1>` each, no horizontal overflow, the plugin's stylesheet absent, field
+messages hidden until the script shows them. **Not looked at:** the pages a
+visitor sees only after submitting a form — the answer under the sign-up
+form, the set-password form behind an emailed link, and the landing on
+"האתרים שלי" — and the forms' keyboard order.
+
+**There is no catalogue yet.** No frame draws a product grid, and paid
+products are not shown to visitors before real payments exist, so the shop
+page and every product archive answer 404 (`template_redirect` in
+`inc/shop.php`). Before this they rendered as the blog index, headed "בלוג".
+Two things follow: a product's breadcrumb has no archive crumb, and an empty
+cart's "back to shop" button leads home.
+
+Looked at on `coweb.local`, 2026-11-10, at 390 and 1440: a new customer
+registered in the checkout and paid for a subscription with the test gateway,
+added the site's address, got a key, topped up ₪100 and added a site to the
+free plugin. Nine shop routes at 390: no horizontal overflow, one `<h1>`, no
+skipped heading level, no physical `text-align`.
+
+Not done, and worth knowing before touching it:
+
+- **The hero title is the page's, on every endpoint.** "האתרים שלי" and the
+  order-received page are endpoints of the account and checkout pages, so
+  their `<h1>` reads "החשבון שלי" and "קופה" while the `<title>` names the
+  endpoint.
+- **The show-password toggle is hidden.** Its icon came from WooCommerce's
+  stylesheet; an empty focusable button is worse than none.
+- **The copy-key button was not confirmed here.** The browser pane was in the
+  background, where the clipboard API refuses to write. It was confirmed
+  earlier in the demo shop.
+- The pages' rows are created by `tools/setup-shop.php` in the licensing
+  repository, not by `seed.php`.
 
 ---
 

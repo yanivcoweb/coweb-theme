@@ -1,0 +1,44 @@
+{% extends "base.twig" %}
+
+{#
+	A product in the shop: one plugin, sold as a monthly subscription per site.
+
+	Derived, like a blog post — a product is not a `sections` page, so its hero
+	is the product's own title and short description handed to the `page_hero`
+	partial, and its body is the product description in the same prose block a
+	content page uses. Nothing here is authored twice.
+
+	The price and the button come from WooCommerce through `product_purchase()`.
+	Their text is WooCommerce's and the coweb-licensing plugin's, not this
+	template's — see the Shop section of CLAUDE.md.
+
+	Without this file WordPress fell back to single.twig and a product rendered
+	as a blog article: a date, a reading time, a TOC and "more on this topic".
+#}
+
+{% block content %}
+
+	{% include 'partials/sections/page-hero.twig' with {
+		section: {
+			title: post.title,
+			intro: post.post_excerpt|striptags|trim
+		}
+	} only %}
+
+	{% set purchase = product_purchase() %}
+
+	{% if purchase %}
+		<section class="product-purchase">
+			<div class="container">
+				<div class="product-purchase__panel woocommerce">{{ purchase|raw }}</div>
+			</div>
+		</section>
+	{% endif %}
+
+	{% if post.post_content %}
+		{% include 'partials/sections/rich-text.twig' with {
+			section: { content: post.content }
+		} only %}
+	{% endif %}
+
+{% endblock %}

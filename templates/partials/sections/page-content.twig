@@ -1,0 +1,22 @@
+{#
+	ACF layout: page_content — the page's own content, shortcodes run.
+
+	This is what puts WooCommerce's cart, checkout and account inside a
+	`sections` page: the shortcode lives in the page content, an editor writes
+	the `page_hero` row above, and this row prints the rest. The markup inside
+	is WooCommerce's (and, on "האתרים שלי", the coweb-licensing plugin's) — the
+	one documented exception to "all content comes from ACF". Its styles are
+	ours: assets/scss/_shop.scss.
+
+	No `section` fields are read; the layout has none. `page_content()` is a
+	Twig function for the same reason `breadcrumbs()` is — includes are
+	`with … only`, so the page is not reachable from here any other way.
+#}
+
+{% set content = page_content() %}
+
+{% if content %}
+	<section class="page-content">
+		<div class="container page-content__inner">{{ content|raw }}</div>
+	</section>
+{% endif %}

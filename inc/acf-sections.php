@@ -794,6 +794,34 @@ function coweb_section_layouts(): array {
 			),
 		),
 
+		// ── page_content ─────────────────────────────────────────────────────
+		//
+		// The page's own content, shortcodes run — which is how the shop's
+		// cart, checkout and account pages stay `sections` pages like every
+		// other: a `page_hero` row an editor writes, then this row, which
+		// prints what the shortcode in the page content renders.
+		//
+		// No fields, because there is nothing to author: the content is the
+		// page's. The message is the whole editor-facing interface.
+		'layout_page_content' => array(
+			'key'        => 'layout_page_content',
+			'name'       => 'page_content',
+			'label'      => 'תוכן העמוד',
+			'display'    => 'block',
+			'sub_fields' => array(
+				coweb_field(
+					'pc_note',
+					'',
+					'תוכן העמוד',
+					'message',
+					array(
+						'message'   => 'מציג את תוכן העמוד עצמו, כולל shortcode. משמש את עמודי החנות: סל הקניות, הקופה והחשבון שלי.',
+						'new_lines' => '',
+					)
+				),
+			),
+		),
+
 		// ── doc_note ─────────────────────────────────────────────────────────
 		//
 		// Figma `accessibility-contact` (22:196) — the panel that closes the

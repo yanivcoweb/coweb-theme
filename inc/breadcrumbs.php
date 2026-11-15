@@ -60,7 +60,9 @@ function coweb_breadcrumbs(): array {
 					'url'   => get_category_link( $categories[0] ),
 				);
 			}
-		} else {
+		} elseif ( 'product' !== $post_type ) {
+			// A product has no archive crumb: the catalogue answers 404 until it
+			// is designed (inc/shop.php), and a trail must not link to a dead page.
 			$archive = get_post_type_archive_link( $post_type );
 			$object  = get_post_type_object( $post_type );
 

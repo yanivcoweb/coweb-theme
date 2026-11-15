@@ -1,0 +1,944 @@
+@use "functions" as *;
+@use "variables" as *;
+@use "mixins" as *;
+@use "ui";
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Shop — WooCommerce's cart, checkout, account and product pages, and the
+// coweb-licensing plugin's "האתרים שלי".
+//
+// This file is the theme's half of a documented exception (CLAUDE.md, Shop):
+// the markup below is WooCommerce's, so the selectors are its class names
+// rather than BEM blocks of ours. Everything else holds — tokens only,
+// logical properties only, one focus ring. None of WooCommerce's own
+// stylesheets load (inc/shop.php), so a class with no rule here renders as
+// plain text on the page, not as a light-themed widget.
+//
+// Its controls borrow the existing primitives with @extend instead of
+// restating them: a WooCommerce `.button` is the theme's button, an
+// `.input-text` is a form-field control. One set of rules, not two.
+// ─────────────────────────────────────────────────────────────────────────────
+
+// ── page-content — the section wrapper ──────────────────────────────────────
+
+.page-content {
+  // The `page_hero` row above closed with its own bottom padding, and this row
+  // is the body of the same page — the move `.doc-note` makes under its prose.
+  padding-block-end: clamp(#{$space-2xl}, 8vw, #{$space-4xl});
+}
+
+// ── product-purchase — price and add-to-cart on a product page ──────────────
+
+.product-purchase {
+  &__panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-lg);
+    padding: var(--space-lg);
+    border-radius: var(--radius-lg);
+
+    @include raised-card;
+
+    .woocommerce-notices-wrapper {
+      flex-basis: 100%;
+
+      &:empty {
+        display: none;
+      }
+    }
+
+    .price {
+      color: var(--color-text-primary);
+
+      @include text-h3;
+    }
+
+    .cart {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+  }
+}
+
+// ── Buttons ─────────────────────────────────────────────────────────────────
+//
+// WooCommerce marks the main action of a screen with `.alt`; everything else
+// is a plain `.button`. That is primary and secondary.
+
+.woocommerce,
+.cwl-sites {
+  .button {
+    @extend .button--secondary;
+
+    max-inline-size: 100%;
+    white-space: normal;
+    text-align: center;
+    cursor: pointer;
+  }
+
+  // The sign-in and sign-up buttons are each the one action of their form,
+  // and WooCommerce does not mark them `.alt`.
+  .button.alt,
+  .checkout-button,
+  .woocommerce-form-login__submit,
+  .woocommerce-form-register__submit,
+  #place_order {
+    @extend .button--primary;
+
+    border-color: transparent;
+  }
+}
+
+// ── Form controls ───────────────────────────────────────────────────────────
+
+.woocommerce,
+.cwl-sites {
+  .input-text,
+  input[type="text"],
+  input[type="email"],
+  input[type="url"],
+  input[type="tel"],
+  input[type="password"],
+  input[type="number"],
+  textarea {
+    @extend .form-field__control;
+  }
+
+  select {
+    @extend .form-field__control;
+    @extend .form-field__control--select;
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--color-brand-ember);
+  }
+
+  label {
+    color: var(--color-text-secondary);
+
+    @include text-mono-label;
+  }
+
+  .required {
+    color: var(--color-feedback-error);
+    text-decoration: none;
+  }
+
+  fieldset {
+    padding: 0;
+    border: 0;
+  }
+
+  legend {
+    margin-block-end: var(--space-md);
+    color: var(--color-text-primary);
+
+    @include text-h3;
+  }
+
+  // The toggle's icon comes from WooCommerce's stylesheet, which does not
+  // load. An empty focusable button is worse than no toggle.
+  .show-password-input {
+    display: none;
+  }
+
+  .password-input {
+    display: block;
+  }
+}
+
+.woocommerce {
+  .form-row {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    margin-block-end: var(--space-md);
+  }
+
+  .woocommerce-form__label-for-checkbox,
+  .woocommerce-form-login__rememberme {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+
+    @include text-small;
+
+    letter-spacing: normal;
+  }
+
+  .woocommerce-input-wrapper {
+    display: block;
+  }
+
+  // Inline validation: WooCommerce marks the row and prints the message; the
+  // colour never stands alone.
+  .woocommerce-invalid .input-text,
+  .woocommerce-invalid select {
+    border-color: var(--color-feedback-error);
+  }
+
+  .checkout-inline-error-message {
+    color: var(--color-feedback-error);
+
+    @include text-small;
+  }
+
+  .woocommerce-privacy-policy-text,
+  .woocommerce-password-hint,
+  .woocommerce-password-strength,
+  .lost_password {
+    color: var(--color-text-secondary);
+
+    @include text-small;
+  }
+
+  address {
+    font-style: normal;
+  }
+
+  // The veil WooCommerce's script lays over a block while it reloads. It sets
+  // a white background inline, hence the override.
+  .blockUI.blockOverlay {
+    background-color: var(--color-surface-base) !important;
+  }
+}
+
+// ── Notices ─────────────────────────────────────────────────────────────────
+
+.woocommerce-message,
+.woocommerce-info,
+.woocommerce-error,
+.cwl-alert {
+  @extend .form-notice;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm) var(--space-md);
+  margin-block-end: var(--space-lg);
+  list-style: none;
+
+  &:focus-visible {
+    border-radius: var(--radius-md);
+  }
+}
+
+.woocommerce-message {
+  @extend .form-notice--success;
+}
+
+.woocommerce-info {
+  color: var(--color-text-secondary);
+  border-color: var(--color-border-strong);
+}
+
+.woocommerce-error {
+  @extend .form-notice--error;
+
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.cwl-alert {
+  color: var(--color-text-accent);
+  border-color: var(--color-border-accent);
+}
+
+// ── Tables — cart, order review, orders, order details ──────────────────────
+
+.woocommerce {
+  table {
+    inline-size: 100%;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding-block: var(--space-md);
+    padding-inline: var(--space-sm);
+    text-align: start;
+    vertical-align: middle;
+    border-block-end: 1px solid var(--color-border-subtle);
+  }
+
+  th {
+    color: var(--color-text-secondary);
+
+    @include text-mono-label;
+  }
+
+  td {
+    color: var(--color-text-primary);
+    overflow-wrap: anywhere;
+  }
+
+  tfoot th,
+  tfoot td {
+    color: var(--color-text-primary);
+  }
+
+  .product-thumbnail img {
+    inline-size: var(--space-3xl);
+    border-radius: var(--radius-sm);
+  }
+
+  .product-remove a,
+  a.remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--space-xl);
+    block-size: var(--space-xl);
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-full);
+
+    &:hover {
+      color: var(--color-feedback-error);
+      border-color: var(--color-feedback-error);
+    }
+  }
+
+  .quantity .qty {
+    inline-size: var(--space-4xl);
+  }
+
+  .variation,
+  .wc-item-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs) var(--space-xs);
+    color: var(--color-text-secondary);
+
+    @include text-small;
+
+    dt,
+    dd,
+    li,
+    p {
+      display: inline;
+    }
+  }
+
+  // Below tablet a row becomes a card and each cell names itself from the
+  // `data-title` WooCommerce already prints — the column header would
+  // otherwise be the only thing saying what a number is.
+  @include below($bp-tablet) {
+    .shop_table_responsive {
+      thead {
+        @include visually-hidden;
+      }
+
+      tbody tr {
+        display: block;
+        padding-block: var(--space-sm);
+        border-block-end: 1px solid var(--color-border-subtle);
+      }
+
+      tbody td {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-md);
+        padding-block: var(--space-xs);
+        padding-inline: 0;
+        border: 0;
+
+        &::before {
+          content: attr(data-title);
+          color: var(--color-text-secondary);
+
+          @include text-mono-label;
+        }
+
+        &.product-thumbnail {
+          display: none;
+        }
+
+        &.product-remove::before,
+        &.actions::before {
+          content: none;
+        }
+      }
+    }
+  }
+
+  .actions {
+    .coupon {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-block-end: var(--space-sm);
+
+      .input-text {
+        flex: 1 1 var(--space-5xl);
+        inline-size: auto;
+      }
+    }
+  }
+}
+
+// ── Cart ────────────────────────────────────────────────────────────────────
+
+.woocommerce {
+  .cart-collaterals {
+    display: flex;
+    justify-content: flex-end;
+    margin-block-start: var(--space-2xl);
+  }
+
+  .cart_totals {
+    inline-size: 100%;
+    max-inline-size: 30rem;
+
+    h2 {
+      margin-block-end: var(--space-md);
+
+      @include text-h3;
+    }
+  }
+
+  .wc-proceed-to-checkout {
+    margin-block-start: var(--space-lg);
+
+    .checkout-button {
+      inline-size: 100%;
+    }
+  }
+
+  .cart-empty,
+  .return-to-shop {
+    margin-block-end: var(--space-lg);
+  }
+}
+
+// ── Checkout ────────────────────────────────────────────────────────────────
+
+.woocommerce {
+  form.checkout {
+    display: grid;
+    gap: var(--space-lg) var(--space-3xl);
+
+    @include from($bp-desktop) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: start;
+
+      #customer_details {
+        grid-row: 1 / span 2;
+      }
+    }
+
+    h3,
+    h2 {
+      margin-block-end: var(--space-md);
+
+      @include text-h3;
+    }
+  }
+
+  .woocommerce-billing-fields__field-wrapper,
+  .woocommerce-address-fields__field-wrapper {
+    display: grid;
+    gap: 0 var(--space-md);
+
+    @include from($bp-tablet) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+
+      .form-row-wide,
+      .notes {
+        grid-column: 1 / -1;
+      }
+    }
+  }
+
+  #order_review,
+  form.login,
+  form.register,
+  form.woocommerce-ResetPassword,
+  form.checkout_coupon {
+    padding: var(--space-lg);
+    border-radius: var(--radius-lg);
+
+    @include raised-card;
+  }
+
+  form.login,
+  form.checkout_coupon {
+    margin-block-end: var(--space-lg);
+  }
+
+  #payment {
+    margin-block-start: var(--space-lg);
+
+    .payment_methods {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      margin-block-end: var(--space-lg);
+
+      label {
+        color: var(--color-text-primary);
+
+        @include text-body;
+
+        letter-spacing: normal;
+      }
+
+      img {
+        display: inline-block;
+      }
+    }
+
+    .payment_box {
+      margin-block-start: var(--space-xs);
+      color: var(--color-text-secondary);
+
+      @include text-small;
+    }
+
+    #place_order {
+      inline-size: 100%;
+      margin-block-start: var(--space-md);
+    }
+  }
+}
+
+// ── Order received and order details ────────────────────────────────────────
+
+.woocommerce {
+  .woocommerce-order-overview,
+  .order_details:not(table) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-md) var(--space-2xl);
+    margin-block: var(--space-lg);
+
+    li {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2xs);
+      color: var(--color-text-secondary);
+
+      @include text-mono-label;
+
+      strong {
+        color: var(--color-text-primary);
+
+        @include text-body;
+
+        letter-spacing: normal;
+      }
+    }
+  }
+
+  .woocommerce-order-details,
+  .woocommerce-customer-details {
+    margin-block-start: var(--space-2xl);
+
+    h2 {
+      margin-block-end: var(--space-md);
+
+      @include text-h3;
+    }
+  }
+
+  .woocommerce-thankyou-order-received {
+    color: var(--color-text-primary);
+
+    @include text-body-lg;
+  }
+}
+
+.cwl-next {
+  margin-block: var(--space-lg);
+}
+
+// ── My account ──────────────────────────────────────────────────────────────
+
+.woocommerce {
+  // The tabs are the same object as the archive filters: a wrapping row of
+  // chips, the current one marked.
+  .woocommerce-MyAccount-navigation {
+    margin-block-end: var(--space-2xl);
+
+    ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    a {
+      @extend .tag-chip;
+    }
+
+    .is-active a {
+      @extend .tag-chip--active;
+    }
+  }
+
+  .woocommerce-MyAccount-content {
+    > p {
+      margin-block-end: var(--space-md);
+    }
+
+    h2,
+    h3 {
+      margin-block-end: var(--space-md);
+
+      @include text-h3;
+    }
+  }
+
+  .u-columns,
+  .woocommerce-Addresses {
+    display: grid;
+    gap: var(--space-2xl);
+
+    @include from($bp-tablet) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    h2 {
+      margin-block-end: var(--space-md);
+
+      @include text-h3;
+    }
+  }
+
+  .woocommerce-orders-table__cell-order-actions .button,
+  .woocommerce-message .button,
+  .woocommerce-info .button {
+    padding-block: var(--space-sm);
+    padding-inline: var(--space-md);
+  }
+}
+
+// ── "האתרים שלי" — the coweb-licensing plugin ───────────────────────────────
+
+.cwl-sites {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.cwl-card {
+  padding: var(--space-lg);
+  border-radius: var(--radius-lg);
+
+  @include raised-card;
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    margin-block-end: var(--space-md);
+  }
+
+  h2,
+  h3 {
+    @include text-h3;
+  }
+
+  > p {
+    margin-block: var(--space-md);
+  }
+
+  .button {
+    padding-block: var(--space-sm);
+    padding-inline: var(--space-md);
+
+    @include text-small;
+
+    font-weight: 600;
+  }
+
+  input[type="url"],
+  select {
+    flex: 1 1 15rem;
+    inline-size: auto;
+    min-inline-size: 0;
+    padding-block: var(--space-sm);
+  }
+
+  select {
+    min-block-size: 0;
+  }
+
+  details > summary {
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+  }
+
+  details[open] {
+    flex-basis: 100%;
+
+    > summary {
+      margin-block-end: var(--space-sm);
+    }
+  }
+}
+
+.cwl-badge {
+  padding-block: var(--space-2xs);
+  padding-inline: var(--space-sm);
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+
+  @include text-mono-label;
+
+  // The label says the state in words; the colour only repeats it.
+  &.cwl-ok {
+    color: var(--color-accent-mint);
+    border-color: var(--color-accent-mint);
+  }
+
+  &.cwl-warn {
+    color: var(--color-text-accent);
+    border-color: var(--color-border-accent);
+  }
+
+  &.cwl-off {
+    color: var(--color-feedback-error);
+    border-color: var(--color-feedback-error);
+  }
+}
+
+.cwl-facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-xs) var(--space-lg);
+  margin-block: var(--space-md);
+
+  dt {
+    color: var(--color-text-secondary);
+
+    @include text-mono-label;
+  }
+
+  dd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs) var(--space-sm);
+    color: var(--color-text-primary);
+    overflow-wrap: anywhere;
+  }
+
+  // The site address is marked `dir="ltr"` so it reads in order. That flips
+  // the row's start edge as well, and would strand it across the card from
+  // every other value.
+  dd[dir="ltr"] {
+    justify-content: flex-end;
+    text-align: end;
+  }
+
+  small {
+    color: var(--color-text-secondary);
+
+    @include text-small;
+  }
+}
+
+.cwl-key {
+  padding-block: var(--space-2xs);
+  padding-inline: var(--space-xs);
+  background-color: var(--color-surface-base);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.cwl-actions,
+.cwl-topups,
+.cwl-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.cwl-actions {
+  margin-block-start: var(--space-lg);
+  padding-block-start: var(--space-md);
+  border-block-start: 1px solid var(--color-border-subtle);
+}
+
+// ── Sign in and sign up — the Custom Login Users plugin ─────────────────────
+//
+// The same exception on the same terms: the markup is the plugin's, so these
+// are its class names, and its own stylesheet is unregistered (inc/shop.php).
+// The forms are a single column at a form's measure, set on the start edge
+// like the rest of the page rather than centred in it.
+
+.cwl-note {
+  flex-basis: 100%;
+}
+
+.clu-form-wrap {
+  max-inline-size: 30rem;
+
+  h3 {
+    margin-block-end: var(--space-md);
+    color: var(--color-text-primary);
+
+    @include text-h3;
+  }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="url"],
+  input[type="tel"],
+  input[type="password"],
+  input[type="number"],
+  textarea {
+    @extend .form-field__control;
+  }
+
+  select {
+    @extend .form-field__control;
+    @extend .form-field__control--select;
+  }
+
+  input[type="checkbox"] {
+    accent-color: var(--color-brand-ember);
+  }
+
+  label {
+    color: var(--color-text-secondary);
+
+    @include text-mono-label;
+  }
+
+  input[type="submit"] {
+    @extend .button;
+    @extend .button--primary;
+
+    border-color: transparent;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+  }
+
+  .form-row {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    margin-block-end: var(--space-md);
+  }
+
+  // A checkbox and its words read as one line, in sentence type.
+  .login-remember label,
+  .form-row--checkbox {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-xs);
+
+    @include text-small;
+
+    letter-spacing: normal;
+  }
+
+  // The plugin's script shows a field's message by setting `display` inline.
+  .error-message {
+    display: none;
+    color: var(--color-feedback-error);
+
+    @include text-small;
+  }
+
+  // A message the server printed with the page, such as a dead reset link.
+  > .error-message {
+    display: block;
+    margin-block-end: var(--space-md);
+  }
+
+  .form-row:has([custom-required]) > label::after {
+    content: " *";
+    color: var(--color-feedback-error);
+  }
+
+  .clu-password-requirements {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    color: var(--color-text-secondary);
+    list-style: none;
+
+    @include text-small;
+  }
+
+  // "Forgot your password?" and its link are one sentence, not a field.
+  .form-row:has(> .forgot-password) {
+    display: block;
+    color: var(--color-text-secondary);
+
+    @include text-small;
+  }
+
+  .forgot-password {
+    color: var(--color-text-accent);
+  }
+
+  // The bot trap: out of sight for people, without `display: none`, which
+  // bots skip.
+  .clu-hp {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+// The server's answer under a form. Empty until there is one.
+.clu-response {
+  margin-block-start: var(--space-md);
+
+  &:empty {
+    display: none;
+  }
+
+  &--pending {
+    color: var(--color-text-secondary);
+  }
+
+  &--success {
+    @extend .form-notice;
+    @extend .form-notice--success;
+  }
+
+  &--error {
+    @extend .form-notice;
+    @extend .form-notice--error;
+  }
+}
+
+// "No account yet?" under the form: a line of the page's own content.
+.clu-switch {
+  margin-block-start: var(--space-lg);
+  color: var(--color-text-secondary);
+
+  @include text-small;
+
+  a {
+    color: var(--color-text-accent);
+  }
+}
