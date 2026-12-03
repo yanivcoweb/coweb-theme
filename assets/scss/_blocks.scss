@@ -437,17 +437,26 @@
   // Figma 2026-09 revision: overlay → raised, replacing the flat ember-dim band.
   background-image: linear-gradient(to right, var(--color-surface-overlay), var(--color-surface-raised));
 
+  // Task #199: the button moved under the copy, on the start edge, and the
+  // band gained an optional image on the end edge — two equal columns like
+  // `media-text`. Grid mirrors itself under dir="rtl", so DOM order (copy,
+  // then image) puts the copy on the right and the image on the left.
   &__inner {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    gap: var(--space-2xl) var(--space-3xl);
     align-items: center;
-    justify-content: space-between;
-    gap: var(--space-xl);
+  }
+
+  &--image &__inner {
+    @include from($bp-tablet) {
+      grid-template-columns: 1fr 1fr;
+    }
   }
 
   &__copy {
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
     gap: var(--space-sm);
     max-inline-size: 40ch;
   }
@@ -460,6 +469,25 @@
     color: var(--color-text-secondary);
 
     @include text-body-lg;
+  }
+
+  // The sub's own gap is tight (`sm`) because heading and sub are one thought;
+  // the button is the next step, so it gets more air above it.
+  &__action {
+    margin-block-start: var(--space-md);
+  }
+
+  &__media {
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+
+    @include raised-card;
+  }
+
+  &__media img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
   }
 }
 

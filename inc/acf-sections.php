@@ -414,6 +414,18 @@ function coweb_section_layouts(): array {
 						'required'      => 1,
 					)
 				),
+				coweb_field(
+					'cta_image',
+					'image',
+					'תמונה',
+					'image',
+					array(
+						'return_format' => 'array',
+						'preview_size'  => 'medium',
+						'mime_types'    => 'jpg,jpeg,png,webp',
+						'instructions'  => 'אופציונלי. מוצגת בצד שמאל, ליד הטקסט. הטקסט החלופי נלקח מספריית המדיה. בלי תמונה הטקסט תופס את כל הרוחב.',
+					)
+				),
 			),
 		),
 
@@ -1085,6 +1097,18 @@ add_action(
 									'כפתור',
 									'link',
 									array( 'return_format' => 'array' )
+								),
+								coweb_field(
+									'opt_article_cta_image',
+									'image',
+									'תמונה',
+									'image',
+									array(
+										'return_format' => 'array',
+										'preview_size'  => 'medium',
+										'mime_types'    => 'jpg,jpeg,png,webp',
+										'instructions'  => 'אופציונלי. מוצגת בצד שמאל, ליד הטקסט.',
+									)
 								),
 							),
 						)

@@ -1,11 +1,17 @@
 {#
 	ACF layout: cta_band — Figma `cta-band`.
 
-	RTL: copy on the start edge, button on the end. Flex mirrors itself, so the
-	DOM order is just the reading order.
+	RTL: heading, sub and button stacked on the start edge (right), the image
+	on the end edge (left). Grid mirrors itself, so the DOM order is just the
+	reading order. The button sits inside the copy column, under the sub, so it
+	reads as the answer to the question rather than floating across the band.
+
+	The image is optional: without one the copy column takes the whole row, as
+	it did before. The field returns an ACF array — read `url`, `ID`, `width`,
+	`height`, `alt` the way `media-text.twig` does.
 #}
 
-<section class="cta-band">
+<section class="cta-band{{ section.image.url ? ' cta-band--image' : '' }}">
 	<div class="container cta-band__inner">
 
 		<div class="cta-band__copy">
@@ -16,12 +22,31 @@
 			{% if section.sub %}
 				<p class="cta-band__sub">{{ section.sub }}</p>
 			{% endif %}
+
+			<div class="cta-band__action">
+				{% include 'partials/ui/button.twig' with {
+					link: section.link,
+					variant: 'primary'
+				} only %}
+			</div>
 		</div>
 
-		{% include 'partials/ui/button.twig' with {
-			link: section.link,
-			variant: 'primary'
-		} only %}
+		{% if section.image.url %}
+			{% set srcset = function('wp_get_attachment_image_srcset', section.image.ID, 'large') %}
+
+			<figure class="cta-band__media">
+				<img
+					src="{{ section.image.url }}"
+					{% if srcset %}srcset="{{ srcset }}"{% endif %}
+					sizes="(min-width: 48rem) 568px, 100vw"
+					alt="{{ section.image.alt }}"
+					width="{{ section.image.width }}"
+					height="{{ section.image.height }}"
+					loading="lazy"
+					decoding="async"
+				>
+			</figure>
+		{% endif %}
 
 	</div>
 </section>
