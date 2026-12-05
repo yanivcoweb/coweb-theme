@@ -437,6 +437,19 @@ function coweb_section_layouts(): array {
 			'display'    => 'block',
 			'sub_fields' => array(
 				coweb_background_image_field( 'ph' ),
+				// The home page's photo hero on an inner page — `about`, since
+				// 2026-12-05. Off by default, so every other inner page keeps
+				// the flat band it had.
+				coweb_field(
+					'ph_photo_layout',
+					'photo_layout',
+					'תמונה מלאה',
+					'true_false',
+					array(
+						'ui'           => 1,
+						'instructions' => 'כמו בדף הבית: רצועה בגובה כמעט מסך, התמונה בצד שמאל והטקסט בעמודה צרה מימין. פועל רק כשיש תמונת רקע.',
+					)
+				),
 				// Figma `about` (15:62, 2026-09 revision) draws a single accent
 				// label where the other inner pages draw the trail. Optional:
 				// empty keeps the breadcrumbs, set replaces them — same trade

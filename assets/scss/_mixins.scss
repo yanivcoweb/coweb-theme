@@ -116,6 +116,23 @@
   overflow: clip;
 }
 
+/// The photo hero: a band most of a screen tall, the picture full bleed behind
+/// it and the copy in a narrow column on the start edge, vertically centred.
+/// Below tablet the copy drops to the foot of the band and the picture keeps
+/// the top. Goes on the same `--background` host as `has-section-background`,
+/// and pairs with `section-background.twig`'s `photo` scrim, which is what
+/// keeps that copy readable. Used by `hero-main` and by `page-hero` when its
+/// `photo_layout` switch is on.
+@mixin photo-hero {
+  display: grid;
+  align-items: center;
+  min-block-size: min(85svh, var(--size-hero-height));
+
+  @include below($bp-tablet) {
+    align-items: end;
+  }
+}
+
 /// A card sitting on a section photo. Figma lifts it: the flat raised fill
 /// becomes an overlay → raised gradient, the border strengthens, a shadow
 /// separates it from the picture. Physical `to right` because that is how the

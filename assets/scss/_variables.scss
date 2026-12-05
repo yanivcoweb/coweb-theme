@@ -66,6 +66,11 @@ $size-measure: rem(760); // article measure, ~65 Hebrew characters
 // for 17–20px prose.
 $size-measure-wide: rem(940);
 $size-gutter: clamp(#{rem(20)}, 2vw, #{rem(24)});
+// The photo hero (`photo-hero` mixin): the copy column, kept narrow so the
+// picture's subject on the end edge stays clear of it, and the band's height
+// cap so a tall monitor does not get a screen and a half of photograph.
+$size-hero-copy: rem(544);
+$size-hero-height: rem(880);
 
 // ── Imagery ──────────────────────────────────────────────────────────────────
 // The layers Figma draws between a section's background photo and its copy.
@@ -75,6 +80,9 @@ $size-gutter: clamp(#{rem(20)}, 2vw, #{rem(24)});
 $color-scrim-medium: color.change($color-surface-base, $alpha: 0.55);
 $color-scrim-deep: color.change($color-surface-base, $alpha: 0.6);
 $color-scrim-strong: color.change($color-surface-base, $alpha: 0.65);
+// The far end of the photo scrim's gradients: the same colour at nothing, so
+// the fade never passes through grey the way `transparent` can.
+$color-scrim-clear: color.change($color-surface-base, $alpha: 0);
 
 // The hero glow: brand/ember at 15% on a layer at 90% opacity, folded into one
 // stop so the element needs no opacity of its own.
@@ -108,6 +116,10 @@ $font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", "Courier New", mono
 
 // ── Type: size (390px → 1440px) ──────────────────────────────────────────────
 $text-size-display: fluid(38, 64);
+// The headline on a photo hero. A step above Display: over a full-bleed
+// picture 64px reads as a caption, and the column is narrow enough that the
+// extra size costs a line rather than the layout.
+$text-size-hero: fluid(40, 72);
 $text-size-h1: fluid(30, 48);
 $text-size-h2: fluid(25, 36);
 $text-size-h3: fluid(20, 26);
@@ -187,10 +199,13 @@ $bp-desktop: 64rem; // 1024px
   --size-measure: #{$size-measure};
   --size-measure-wide: #{$size-measure-wide};
   --size-gutter: #{$size-gutter};
+  --size-hero-copy: #{$size-hero-copy};
+  --size-hero-height: #{$size-hero-height};
 
   --color-scrim-medium: #{$color-scrim-medium};
   --color-scrim-deep: #{$color-scrim-deep};
   --color-scrim-strong: #{$color-scrim-strong};
+  --color-scrim-clear: #{$color-scrim-clear};
   --color-glow-ember: #{$color-glow-ember};
   --color-glow-ember-clear: #{$color-glow-ember-clear};
   --size-glow: #{$size-glow};
@@ -203,6 +218,7 @@ $bp-desktop: 64rem; // 1024px
   --font-mono: #{$font-mono};
 
   --text-size-display: #{$text-size-display};
+  --text-size-hero: #{$text-size-hero};
   --text-size-h1: #{$text-size-h1};
   --text-size-h2: #{$text-size-h2};
   --text-size-h3: #{$text-size-h3};

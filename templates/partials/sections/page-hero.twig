@@ -11,9 +11,16 @@
 	`eyebrow` is optional and replaces the trail when set: `about` (15:62) draws
 	one accent label there instead of breadcrumbs. Empty, the trail renders as
 	on every other inner page.
+
+	`photo_layout` turns a band with a photo into the home page's photo hero:
+	most of a screen tall, the copy in a narrow start-edge column, the `photo`
+	scrim instead of the flat 60% one. `about` uses it (2026-12-05). Without a
+	photo it does nothing.
 #}
 
-<section class="page-hero-section{% if section.background_image %} page-hero-section--background{% endif %}">
+{% set photo = section.background_image and section.photo_layout %}
+
+<section class="page-hero-section{% if section.background_image %} page-hero-section--background{% endif %}{% if photo %} page-hero-section--photo{% endif %}">
 	<div class="container page-hero">
 
 		{% if section.eyebrow %}
@@ -43,7 +50,7 @@
 	{# Last child on purpose: reveal.js animates the children of the FIRST child. #}
 	{% include 'partials/ui/section-background.twig' with {
 		image: section.background_image,
-		scrim: 'deep',
+		scrim: photo ? 'photo' : 'deep',
 		eager: true
 	} only %}
 

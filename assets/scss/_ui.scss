@@ -1009,6 +1009,46 @@
       background-color: var(--color-scrim-medium);
     }
   }
+  // The photo hero's scrim (`photo-hero` mixin). Not one flat wash over the
+  // whole picture: the subject of a hero photo sits on the end edge and the
+  // copy on the start edge, so the darkening runs only under the copy, and a
+  // second fade lets the picture dissolve into the band below instead of
+  // ending on a hard line.
+  //
+  // `to left` is physical because a gradient has no logical direction — it
+  // runs from the right, the start edge in Hebrew. An LTR version of the site
+  // would need `to right` here, the same caveat `raised-over-image` carries.
+  &--scrim-photo {
+    &::after {
+      background-image:
+        linear-gradient(to top, var(--color-surface-base) 0%, var(--color-scrim-clear) 28%),
+        linear-gradient(to left, var(--color-scrim-strong) 0%, var(--color-scrim-medium) 30%, var(--color-scrim-clear) 62%);
+    }
+
+    // Narrow screens crop the sides away; keep the end-edge subject in frame
+    // rather than the empty centre of the picture.
+    .section-background__image {
+      object-position: 35% 50%;
+    }
+
+    // Wide screens: slide the picture toward the end edge by 8% so its
+    // subject clears the copy column instead of sitting under it.
+    @include from($bp-desktop) {
+      .section-background__image {
+        inset-inline-end: -8%;
+        inline-size: 108%;
+      }
+    }
+
+    // On a phone the copy covers the lower half of the picture, so the scrim
+    // comes up from below instead of in from the side.
+    @include below($bp-tablet) {
+      &::after {
+        background-image: linear-gradient(to top, var(--color-surface-base) 0%, var(--color-scrim-strong) 45%, var(--color-scrim-clear) 75%);
+      }
+    }
+  }
+
 
   // Above the scrim, as in the frame. Start edge: the right, in Hebrew.
   &__glow {

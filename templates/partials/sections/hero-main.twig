@@ -5,7 +5,11 @@
 	at the top of a page and nowhere else.
 
 	`background_image` is optional. It loads eagerly — the hero photo is the
-	page's LCP candidate — under a 55% scrim with the ember glow on top.
+	page's LCP candidate. With one the section is the photo hero (2026-12-05):
+	a band most of a screen tall, the copy in a narrow start-edge column, and
+	the `photo` scrim, which darkens only under the copy and fades the picture
+	into the band below. The ember glow is off: over a photo it only muddied
+	the picture's own orange. Line breaks typed into the heading are kept.
 #}
 
 <section class="hero-main{% if section.background_image %} hero-main--background{% endif %}">
@@ -39,8 +43,7 @@
 	{# Last child on purpose: reveal.js animates the children of the FIRST child. #}
 	{% include 'partials/ui/section-background.twig' with {
 		image: section.background_image,
-		scrim: 'medium',
-		glow: true,
+		scrim: 'photo',
 		eager: true
 	} only %}
 

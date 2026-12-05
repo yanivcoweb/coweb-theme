@@ -429,7 +429,7 @@ Rules for section partials:
   `<block>--background` modifier carrying the `has-section-background` mixin,
   added only when the field is set; and
   `partials/ui/section-background.twig` with `image`, `scrim`
-  (`none|medium|deep|strong|mobile`), `glow` and `eager` — included as the
+  (`none|medium|deep|strong|mobile|photo`), `glow` and `eager` — included as the
   **last** child of `<section>`, because `reveal.js` animates the children of
   the section's *first* child. No image means no markup and no modifier, so
   the section renders as it did before. **An archive has no section row to
@@ -453,6 +453,12 @@ Rules for section partials:
   `coweb_seed_image( $file, $alt )`, keyed by filename so a re-run never
   duplicates an attachment.
 
+  **The photo hero (2026-12-05)** is the one exception to a flat scrim: the
+  `photo-hero` mixin on the host plus `scrim: 'photo'`, a side gradient under
+  the start-edge copy and a fade into the next band, with the picture shifted
+  toward the end edge on desktop. `hero-main` uses it whenever it has a photo;
+  `page-hero` only when its `photo_layout` switch is on (`about`). Its photo
+  has to keep its subject on the end edge (left) and leave the start edge dark.
 ---
 
 ## Shop

@@ -269,8 +269,29 @@
 .hero-main {
   @include section-spacing;
 
+  // With a photo it is the photo hero (2026-12-05): the picture carries the
+  // band, the copy is a narrow column on the start edge of the container, and
+  // the headline steps up to `--text-size-hero` and keeps the editor's line
+  // breaks. The cap is on the children rather than on `__inner`, which is
+  // also the `.container` and has to stay its full width to keep that edge.
   &--background {
     @include has-section-background;
+    @include photo-hero;
+
+    .hero-main__heading,
+    .hero-main__intro {
+      max-inline-size: var(--size-hero-copy);
+    }
+
+    .hero-main__heading {
+      font-size: var(--text-size-hero);
+      white-space: pre-line;
+      text-wrap: balance;
+    }
+
+    .hero-main__intro {
+      color: var(--color-text-primary);
+    }
   }
 
   &__inner {
@@ -962,6 +983,30 @@
 
 // ─────────────────────────────────────────────────────────────────────────────
 // stat-row
+
+  // `photo_layout` on, with a photo set: the home page's photo hero on an
+  // inner page (2026-12-05, about). Same band, same scrim, same copy column;
+  // the title takes the hero size because over a full-screen picture an H1 at
+  // 48 reads as a caption. Without a photo the switch does nothing.
+  &--photo {
+    @include photo-hero;
+
+    .page-hero__title,
+    .page-hero__intro {
+      max-inline-size: var(--size-hero-copy);
+    }
+
+    .page-hero__title {
+      font-weight: 700;
+      font-size: var(--text-size-hero);
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+    }
+
+    .page-hero__intro {
+      color: var(--color-text-primary);
+    }
+  }
 // ─────────────────────────────────────────────────────────────────────────────
 
 .stat-row {
