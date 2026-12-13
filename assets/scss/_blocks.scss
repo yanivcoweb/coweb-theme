@@ -292,12 +292,84 @@
     .hero-main__intro {
       color: var(--color-text-primary);
     }
+
+    // Laptops and up (2026-12-13): the band is exactly the first screen under
+    // the sticky header (and the admin bar, when signed in), with the copy and
+    // the picture centred in it on the block axis by `photo-hero`. The tall
+    // section padding goes, since the centring now does that job; what is left
+    // only keeps a short window from pressing the content to the edges.
+    // `svh`, not `vh`: the band must not grow while a browser bar slides away.
+    @include from($bp-laptop) {
+      min-block-size: calc(
+        100svh - var(--site-header-height, var(--size-header-height)) -
+          var(--wp-admin--admin-bar--height, 0px)
+      );
+      padding-block: var(--space-xl);
+    }
+  }
+
+  // With a `side_image` (2026-12-13) the picture beside the copy is its own
+  // image and the background goes back to being atmosphere. Two columns from
+  // desktop, copy on the start edge; the picture runs past the container to
+  // the end edge of the viewport, so it reads as part of the band rather than
+  // as a card in a grid. Below desktop it sits above the copy.
+  &--split {
+    .hero-main__inner {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: center;
+
+      @include from($bp-desktop) {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: var(--space-2xl);
+      }
+    }
+
+    .hero-main__media {
+      order: -1;
+      // On a phone the picture is a lead-in, not the band: three quarters of
+      // the width, centred, so the buttons still make the first screen.
+      inline-size: 75%;
+      margin-inline: auto;
+
+      @include from($bp-desktop) {
+        order: 0;
+        inline-size: auto;
+        margin-inline-start: 0;
+        // From the container's content edge out to the viewport's: the
+        // gutter below the cap, half the leftover width past it. The section
+        // clips (`has-section-background`), so a scrollbar's few pixels of
+        // 100vw never become a horizontal scroll.
+        margin-inline-end: calc(-1 * max(var(--size-gutter), (100vw - var(--size-container)) / 2));
+      }
+    }
   }
 
   &__inner {
     display: flex;
     flex-direction: column;
     gap: var(--space-lg);
+  }
+
+  &__copy {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+  }
+
+  &__media {
+    margin: 0;
+  }
+
+  // The edges dissolve into the background instead of ending on a rectangle.
+  // A mask is alpha, not colour: `black` keeps a pixel, `transparent` drops
+  // it, so these two keywords are not design values.
+  &__image {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, black 42%, transparent 72%);
   }
 
   &__eyebrow {
@@ -973,16 +1045,6 @@
   &--background {
     @include has-section-background;
   }
-}
-
-.tag-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-sm);
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// stat-row
 
   // `photo_layout` on, with a photo set: the home page's photo hero on an
   // inner page (2026-12-05, about). Same band, same scrim, same copy column;
@@ -1007,6 +1069,16 @@
       color: var(--color-text-primary);
     }
   }
+}
+
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// stat-row
 // ─────────────────────────────────────────────────────────────────────────────
 
 .stat-row {

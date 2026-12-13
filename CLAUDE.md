@@ -448,11 +448,6 @@ Rules for section partials:
   exist yet; anything new uses the mixin. Do not reach for `raised-over-image`
   to get a resting card — the shadow is wrong and the border is only a colour
   change, so it needs a `border-width` from somewhere else.
-  Images are content: the seeder
-  imports them from `E:\Local Sites\coweb\seed-media\` with
-  `coweb_seed_image( $file, $alt )`, keyed by filename so a re-run never
-  duplicates an attachment.
-
   **The photo hero (2026-12-05)** is the one exception to a flat scrim: the
   `photo-hero` mixin on the host plus `scrim: 'photo'`, a side gradient under
   the start-edge copy and a fade into the next band, with the picture shifted
@@ -474,6 +469,19 @@ exception and becomes a second design system:
   the page's own content — the `[woocommerce_cart]`, `[woocommerce_checkout]`
   or `[woocommerce_my_account]` shortcode. `page_content` has no fields.
   `page.twig` is unchanged, and a page without that row still shows nothing of
+  Since 2026-12-13 `hero_main` can split that in two: `side_image` is a
+  content image (with alt) in a column of its own on the end edge, its edges
+  masked into the band, and the background goes back to atmosphere. The home
+  page uses both; a side image should be cropped to its subject.
+  From `$bp-laptop` (1200) the `hero-main` photo band is exactly the first
+  screen: `100svh` less `--site-header-height` (published by `header.js`,
+  steady while the bar hides; `--size-header-height` until it runs) and the
+  admin bar, content centred, short padding. Below 1200 it is unchanged.
+  Images are content: the seeder
+  imports them from `E:\Local Sites\coweb\seed-media\` with
+  `coweb_seed_image( $file, $alt )`, keyed by filename so a re-run never
+  duplicates an attachment.
+
   its content.
 - **Shortcodes, not the cart and checkout blocks.** The blocks are a React
   app with their own stylesheet. A shortcode's templates can be overridden.

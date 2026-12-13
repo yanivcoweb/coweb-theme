@@ -71,6 +71,9 @@ $size-gutter: clamp(#{rem(20)}, 2vw, #{rem(24)});
 // cap so a tall monitor does not get a screen and a half of photograph.
 $size-hero-copy: rem(544);
 $size-hero-height: rem(880);
+// The sticky header's height on a wide screen, for CSS to fall back on until
+// header.js publishes the real one as `--site-header-height`.
+$size-header-height: rem(84);
 
 // ── Imagery ──────────────────────────────────────────────────────────────────
 // The layers Figma draws between a section's background photo and its copy.
@@ -155,6 +158,7 @@ $ease-exit: cubic-bezier(0.3, 0, 1, 1);
 // Only used inside media queries, which is exactly why they stay SCSS-only.
 $bp-tablet: 48rem; // 768px
 $bp-desktop: 64rem; // 1024px
+$bp-laptop: 75rem; // 1200px: laptops and up, where the photo hero fills the first screen
 
 :root {
   --color-surface-base: #{$color-surface-base};
@@ -204,6 +208,7 @@ $bp-desktop: 64rem; // 1024px
 
   --color-scrim-medium: #{$color-scrim-medium};
   --color-scrim-deep: #{$color-scrim-deep};
+  --size-header-height: #{$size-header-height};
   --color-scrim-strong: #{$color-scrim-strong};
   --color-scrim-clear: #{$color-scrim-clear};
   --color-glow-ember: #{$color-glow-ember};

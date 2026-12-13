@@ -12,8 +12,10 @@
 	the picture's own orange. Line breaks typed into the heading are kept.
 #}
 
-<section class="hero-main{% if section.background_image %} hero-main--background{% endif %}">
+<section class="hero-main{% if section.background_image %} hero-main--background{% endif %}{% if section.side_image.url %} hero-main--split{% endif %}">
 	<div class="container hero-main__inner">
+
+		<div class="hero-main__copy">
 
 		{% if section.eyebrow %}
 			<p class="hero-main__eyebrow">{{ section.eyebrow }}</p>
@@ -36,6 +38,30 @@
 					} only %}
 				{% endfor %}
 			</div>
+		{% endif %}
+
+		</div>
+
+		{#
+			`side_image`: a picture of its own beside the copy, on the end edge,
+			over the background photo. A content image, so its alt is the
+			attachment's own. Eager, like the background: on a wide screen it is
+			the largest thing above the fold.
+		#}
+		{% if section.side_image.url %}
+			{% set side_srcset = function('wp_get_attachment_image_srcset', section.side_image.ID, 'full') %}
+			<figure class="hero-main__media">
+				<img
+					class="hero-main__image"
+					src="{{ section.side_image.url }}"
+					{% if side_srcset %}srcset="{{ side_srcset }}" sizes="(min-width: 64rem) 60vw, 100vw"{% endif %}
+					width="{{ section.side_image.width }}"
+					height="{{ section.side_image.height }}"
+					alt="{{ section.side_image.alt }}"
+					loading="eager"
+					decoding="async"
+				>
+			</figure>
 		{% endif %}
 
 	</div>

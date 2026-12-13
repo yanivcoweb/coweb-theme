@@ -123,6 +123,21 @@ function coweb_section_layouts(): array {
 			'display'    => 'block',
 			'sub_fields' => array(
 				coweb_background_image_field( 'hero' ),
+				// 2026-12-13: a picture of its own beside the copy, over the
+				// background rather than baked into it. A content image, so it
+				// carries alt text, unlike the background.
+				coweb_field(
+					'hero_side_image',
+					'side_image',
+					'תמונה לצד הכיתוב',
+					'image',
+					array(
+						'return_format' => 'array',
+						'preview_size'  => 'medium',
+						'mime_types'    => 'jpg,jpeg,png,webp',
+						'instructions'  => 'אופציונלי. מוצגת בעמודה משמאל לטקסט, מעל תמונת הרקע, והקצוות שלה נמסים לתוכה, לכן עדיף תמונה על רקע כהה. הטקסט החלופי שלה נקרא, אז כדאי למלא אותו בספריית המדיה.',
+					)
+				),
 				coweb_field( 'hero_eyebrow', 'eyebrow', 'תווית עליונה', 'text' ),
 				coweb_field(
 					'hero_heading',
