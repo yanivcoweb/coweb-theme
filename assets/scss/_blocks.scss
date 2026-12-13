@@ -10,10 +10,37 @@
 // logo → nav → CTA and the browser does the mirroring.
 // ─────────────────────────────────────────────────────────────────────────────
 
+// Sticky, and out of the way while reading: `assets/js/header.js` sets
+// `data-header-hidden` on the way down and removes it on the way up, so the
+// bar slides back and stays pinned to the top of the screen while scrolling up.
+// Without the script the header is simply sticky, always in view.
+//
+// Two things here protect the mobile drawer, which is `position: fixed` and
+// lives *inside* the header. Any transform — `translateY(0)` included — or a
+// backdrop-filter would make the header the drawer's containing block and
+// shrink the drawer to the bar's size. So the shown state is `transform: none`,
+// and the background is solid rather than blurred.
+//
+// The logged-in admin bar is fixed above 600px (WordPress' own breakpoint) and
+// scrolls away below it, so the header pins under it only where it stays.
 .site-header {
-  position: relative;
+  position: sticky;
+  inset-block-start: 0;
   z-index: 60;
+  background-color: var(--color-surface-base);
   border-block-end: 1px solid var(--color-border-subtle);
+  transition: transform var(--motion-base) var(--ease-entrance);
+
+  &[data-header-hidden] {
+    transform: translateY(-100%);
+    transition: transform var(--motion-base) var(--ease-exit);
+  }
+
+  @include from($bp-wp-admin-bar-fixed) {
+    .admin-bar & {
+      inset-block-start: var(--wp-admin--admin-bar--height, 0);
+    }
+  }
 
   &__inner {
     display: flex;
@@ -624,6 +651,17 @@
 .child-pages {
   @include section-spacing;
 
+  // On the plugins page the chips come first, so it is spaced under the hero
+  // as `work-archive` is (task #219): the band's bottom padding is the gap, and
+  // with a photo — where that padding sits inside the picture — 48 is put back.
+  .page-hero-section + &--plugins {
+    padding-block-start: 0;
+  }
+
+  .page-hero-section--background + &--plugins {
+    padding-block-start: var(--space-2xl);
+  }
+
   &__inner {
     display: flex;
     flex-direction: column;
@@ -750,6 +788,19 @@
 .post-archive {
   @include section-spacing;
 
+  // Under the blog's page-hero band, spaced as `work-archive` is under its
+  // own (task #219): that band's bottom padding is the gap to the chip row,
+  // and with a photo — where the padding sits inside the picture — 48 is put
+  // back. Only after the hero: search results open with this section and
+  // keep their full top padding.
+  .page-hero-section + & {
+    padding-block-start: 0;
+  }
+
+  .page-hero-section--background + & {
+    padding-block-start: var(--space-2xl);
+  }
+
   &__inner {
     display: flex;
     flex-direction: column;
@@ -774,29 +825,6 @@
 
   &__empty {
     color: var(--color-text-muted);
-  }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// archive-filters — Figma `category-filters` (2065:222)
-//
-// The chip row above a blog archive's heading. Full bleed, because the rule
-// that closes it runs edge to edge in the frame while the chips themselves
-// stay inside the container.
-//
-// The frame nests this inside `page-hero` at y=29 and leaves 37 between its
-// rule and the eyebrow below. As a sibling the hero's own `section-spacing`
-// would open 96 there instead, so the adjacent-sibling rule pulls it back to
-// 48 — close to the frame, still on the spacing scale, and it needs no
-// modifier threaded through the template to say "I follow the chips".
-// ─────────────────────────────────────────────────────────────────────────────
-
-.archive-filters {
-  padding-block: var(--space-xl);
-  border-block-end: 1px solid var(--color-border-subtle);
-
-  + .page-hero-section {
-    padding-block-start: var(--space-2xl);
   }
 }
 
@@ -870,34 +898,40 @@
 // descendants directly — there are no BEM classes on prose we don't control.
 // ─────────────────────────────────────────────────────────────────────────────
 
-// The band above the article. Figma `post-hero` (21:159) — new in the 2026-09
-// revision, which replaced the flat `page-hero` this screen used to share with
-// the archives. It is its own block rather than a `page-hero-section`
-// modifier because almost nothing survived: the photo runs full bleed, the
-// meta line moved below the title, and the padding is the frame's own rather
-// than the section rhythm (72 / 40 against a clamp of 48→96).
-.post-hero {
-  // 72 and 40 in the frame. --space-3xl is 64 and --space-2xl is 48; neither
-  // number is on the scale and neither gap is worth minting a token for, which
-  // is the call `next-project` already made for its own 40.
-  padding-block-start: var(--space-3xl);
-  padding-block-end: var(--space-2xl);
+// The head of the article column: the featured image, then the trail, the
+// title and the meta line. Figma drew this as `post-hero` (21:159), a
+// full-bleed band with the photo behind the title; see single.twig for why it
+// is no longer that. It sits in the article column now, so the TOC beside it
+// starts level with the top of the picture.
+.article__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
 
-  &--background {
-    @include has-section-background;
+// Shown whole at its own ratio: these are cards with words in them, and any
+// crop cuts a headline.
+.post-visual {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface-overlay);
+  box-shadow: var(--shadow-card);
+
+  &__image {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
   }
+}
 
-  &__inner {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-md);
-  }
+.post-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
 
-  // Capped at 940 of the 1200 container, as the frame draws it. A 48px
-  // headline running the full width stops reading as one object.
   &__title {
-    max-inline-size: var(--size-measure-wide);
-
     @include text-h1;
   }
 
@@ -913,10 +947,14 @@
 .article {
   @include section-spacing;
 
-  // post-hero owns the gap above: its own bottom padding is the space before
-  // the article, and without this the two paddings stack. Same reason
-  // .work-archive drops its top padding under its hero band.
-  padding-block-start: 0;
+  // The article is the first thing under the site header now — there is no
+  // band above it. 48 → 64 rather than the section rhythm's 96: the picture is
+  // the top of the page, and the full gap pushed it a third of a screen down.
+  padding-block-start: var(--space-2xl);
+
+  @include from($bp-tablet) {
+    padding-block-start: var(--space-3xl);
+  }
 
   &__inner {
     display: flex;
@@ -1069,6 +1107,15 @@
       color: var(--color-text-primary);
     }
   }
+}
+
+// The hero's chips in their own row under the band, on top-level pages
+// (task #219: automation, plugins — as on the blog and work index). The band's
+// bottom padding is the gap above them; with a photo that padding sits inside
+// the picture, so 48 is put back, as `work-archive` does. The next section's
+// own top padding is the gap below.
+.page-hero-tags--after-background {
+  padding-block-start: var(--space-2xl);
 }
 
 .tag-list {
@@ -1652,6 +1699,13 @@
   // the gap to the filter row. Without this the two paddings stack.
   padding-block-start: 0;
 
+  // With a photo, though, that padding sits inside the picture, and the filter
+  // row ended up touching the photo's bottom edge (task #218). Put a gap back
+  // between the band and the chips — the same 48 as the gap under them.
+  .page-hero-section--background + & {
+    padding-block-start: var(--space-2xl);
+  }
+
   &__inner {
     display: flex;
     flex-direction: column;
@@ -1696,23 +1750,29 @@
     justify-content: start;
     column-gap: var(--space-3xl);
 
-    // The aside is first in the DOM so that a single column stacks it above
-    // the article, which is how Figma draws blog-single at 390. Two columns
-    // are the exception, so both children are placed by hand: track 1 is the
-    // start edge — the right, in Hebrew — and that is the article.
-    > .article-body {
+    // DOM order is head, aside, body, so a single column puts the TOC
+    // between the title and the text. Two columns place all three by hand:
+    // track 1 is the start edge — the right, in Hebrew — and holds the head
+    // over the body; the aside takes track 2 across both rows, so the TOC
+    // column starts level with the top of the featured image.
+    > .article__head {
       grid-column: 1;
       grid-row: 1;
     }
 
-    // The aside must span the full row height, or the sticky TOC inside it
-    // has nowhere to travel: `align-items: start` on the grid shrinks every
-    // item to its content, and a sticky element cannot leave its parent's
-    // box. Stretching only this item gives the TOC the article's height to
-    // slide along while it holds its inset from the top.
+    > .article-body {
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    // The aside must span the full height, or the sticky TOC inside it has
+    // nowhere to travel: `align-items: start` on the grid shrinks every item
+    // to its content, and a sticky element cannot leave its parent's box.
+    // Stretching only this item gives the TOC the article's height to slide
+    // along while it holds its inset from the top.
     > .article__aside {
       grid-column: 2;
-      grid-row: 1;
+      grid-row: 1 / span 2;
       align-self: stretch;
     }
   }

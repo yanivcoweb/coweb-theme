@@ -159,6 +159,9 @@ $ease-exit: cubic-bezier(0.3, 0, 1, 1);
 $bp-tablet: 48rem; // 768px
 $bp-desktop: 64rem; // 1024px
 $bp-laptop: 75rem; // 1200px: laptops and up, where the photo hero fills the first screen
+// Not ours: WordPress fixes the admin bar above 600px and lets it scroll away
+// below. The sticky header pins under it only where it stays.
+$bp-wp-admin-bar-fixed: 37.5625rem; // 601px
 
 :root {
   --color-surface-base: #{$color-surface-base};
@@ -205,10 +208,10 @@ $bp-laptop: 75rem; // 1200px: laptops and up, where the photo hero fills the fir
   --size-gutter: #{$size-gutter};
   --size-hero-copy: #{$size-hero-copy};
   --size-hero-height: #{$size-hero-height};
+  --size-header-height: #{$size-header-height};
 
   --color-scrim-medium: #{$color-scrim-medium};
   --color-scrim-deep: #{$color-scrim-deep};
-  --size-header-height: #{$size-header-height};
   --color-scrim-strong: #{$color-scrim-strong};
   --color-scrim-clear: #{$color-scrim-clear};
   --color-glow-ember: #{$color-glow-ember};

@@ -28,6 +28,8 @@ require_once COWEB_DIR . '/inc/breadcrumbs.php';
 require_once COWEB_DIR . '/inc/timber.php';
 require_once COWEB_DIR . '/inc/setup.php';
 require_once COWEB_DIR . '/inc/post-types.php';
+require_once COWEB_DIR . '/inc/plugin-type.php';
+require_once COWEB_DIR . '/inc/work-type.php';
 require_once COWEB_DIR . '/inc/assets.php';
 require_once COWEB_DIR . '/inc/meta.php';
 require_once COWEB_DIR . '/inc/acf-sections.php';

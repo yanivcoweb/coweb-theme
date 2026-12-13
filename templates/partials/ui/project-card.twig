@@ -29,7 +29,7 @@
 		{% endif %}
 	</div>
 
-	{% set tags = post.terms('work_tag') %}
+	{% set tags = post.terms(post.post_type == 'plugin' ? 'plugin_tag' : 'work_tag') %}
 	{% if tags %}
 		<p class="project-card__meta">
 			{% for tag in tags %}{{ tag.title }}{% if not loop.last %} · {% endif %}{% endfor %}

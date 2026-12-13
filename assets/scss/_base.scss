@@ -18,6 +18,9 @@
 html {
   -webkit-text-size-adjust: 100%;
   tab-size: 4;
+  // Anchor jumps stop below the sticky header while it shows
+  // (`assets/js/header.js` keeps the offset current).
+  scroll-padding-block-start: var(--site-header-offset, 0px);
 }
 
 body {

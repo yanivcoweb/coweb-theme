@@ -52,6 +52,19 @@ add_action(
 			)
 		);
 
+		// Sticky header: hides on the way down, back on the way up. The header
+		// is sticky in CSS alone; this only adds the hiding.
+		wp_enqueue_script(
+			'coweb-header',
+			COWEB_URI . '/assets/js/header.js',
+			array(),
+			coweb_asset_version( 'assets/js/header.js' ),
+			array(
+				'strategy'  => 'defer',
+				'in_footer' => true,
+			)
+		);
+
 		/*
 		 * Section reveal. Ships everywhere, because every template renders
 		 * sections — but the script arms nothing under reduced motion and
@@ -68,6 +81,24 @@ add_action(
 				'in_footer' => true,
 			)
 		);
+
+		/*
+		 * Filter chips that swap the list in place instead of reloading
+		 * (task #219): the work index, the blog and its categories, and the
+		 * plugins page. Without it the chips are still ordinary links.
+		 */
+		if ( is_home() || is_category() || is_post_type_archive( 'work' ) || is_tax( 'work_tag' ) || ( function_exists( 'coweb_plugins_page_id' ) && coweb_plugins_page_id() && is_page( coweb_plugins_page_id() ) ) ) {
+			wp_enqueue_script(
+				'coweb-filters',
+				COWEB_URI . '/assets/js/filters.js',
+				array(),
+				coweb_asset_version( 'assets/js/filters.js' ),
+				array(
+					'strategy'  => 'defer',
+					'in_footer' => true,
+				)
+			);
+		}
 
 		// The TOC only exists on article pages, so it only ships there.
 		if ( is_singular( 'post' ) ) {

@@ -388,7 +388,23 @@ function coweb_section_layouts(): array {
 						'',
 						'',
 						'message',
-						array( 'message' => 'מציג כרטיס לכל עמוד בן שפורסם תחת העמוד הזה, לפי "סדר" בתכונות העמוד. התמונה והתקציר באים מהתמונה הראשית ומהתקציר של כל עמוד בן.' )
+						array( 'message' => 'מציג כרטיס לכל עמוד בן שפורסם תחת העמוד הזה, או לכל תוסף (לפי הבחירה למטה), לפי "סדר" בתכונות העמוד. התמונה והתקציר באים מהתמונה הראשית ומהתקציר של כל אחד.' )
+					),
+					// Task #219: the plugins moved from child pages to the
+					// `plugin` type; the plugins page lists them from here.
+					coweb_field(
+						'child_pages_source',
+						'source',
+						'מה להציג',
+						'select',
+						array(
+							'choices'       => array(
+								'children' => 'עמודי הבן של העמוד',
+								'plugin'   => 'התוספים (התוספים שלי)',
+							),
+							'default_value' => 'children',
+							'ui'            => 0,
+						)
 					),
 				),
 				coweb_section_header_fields( 'child_pages' )
@@ -1008,6 +1024,13 @@ add_action(
 							'param'    => 'post_type',
 							'operator' => '==',
 							'value'    => 'work',
+						),
+					),
+					array(
+						array(
+							'param'    => 'post_type',
+							'operator' => '==',
+							'value'    => 'plugin',
 						),
 					),
 				),

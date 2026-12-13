@@ -11,44 +11,6 @@
 {% block content %}
 
 	{#
-		Figma `category-filters` (2065:222), on `blog / category` only. The
-		chips sit above the heading in a full-bleed band closed by a
-		`border/subtle` rule, not down beside the list where the work index
-		keeps its own filters — `work-filters` (13:19) is a separate band
-		*below* its hero and stays there.
-
-		It is its own section rather than a child of the hero for two reasons:
-		the rule has to run edge to edge, and `reveal.js` animates the children
-		of a section's FIRST child — folding this in would have taken the
-		heading out of that set.
-
-		`blog / index` drops the row entirely in the 2026-09 revision. It is
-		rendered on both anyway, and recorded as a deliberate deviation:
-		`post-item` prints its category as text, not as a link, so with no
-		chips on the index a category archive would be reachable only from
-		another category archive. One category is a label rather than a filter,
-		so the row still needs at least two to earn its place.
-	#}
-	{% set filters = post_filters() %}
-	{% if filters|length > 1 %}
-		<section class="archive-filters">
-			<div class="container">
-				<ul class="tag-list" role="list">
-					{% for filter in filters %}
-						<li>
-							{% include 'partials/ui/tag-chip.twig' with {
-								label: filter.label,
-								url: filter.url,
-								active: filter.active
-							} only %}
-						</li>
-					{% endfor %}
-				</ul>
-			</div>
-		</section>
-	{% endif %}
-
-	{#
 		Two bands, as on the work index: a full-bleed `page-hero` whose photo
 		runs edge to edge, then everything else inside the container. The posts
 		index is `is_home()` — a query with no `sections` row — so the photo
@@ -81,6 +43,34 @@
 
 	<section class="post-archive">
 		<div class="container post-archive__inner">
+
+			{#
+				The category chips, first thing under the hero — the same place the
+				work index keeps its own filters (task #219). They used to be a
+				full-bleed band above the heading, after Figma `category-filters`
+				(2065:222); task #219 asked for the blog to read like the work page.
+
+				`blog / index` drops the row entirely in the 2026-09 revision. It is
+				rendered on both anyway, and recorded as a deliberate deviation:
+				`post-item` prints its category as text, not as a link, so with no
+				chips on the index a category archive would be reachable only from
+				another category archive. One category is a label rather than a
+				filter, so the row still needs at least two to earn its place.
+			#}
+			{% set filters = post_filters() %}
+			{% if filters|length > 1 %}
+				<ul class="tag-list" role="list">
+					{% for filter in filters %}
+						<li>
+							{% include 'partials/ui/tag-chip.twig' with {
+								label: filter.label,
+								url: filter.url,
+								active: filter.active
+							} only %}
+						</li>
+					{% endfor %}
+				</ul>
+			{% endif %}
 
 			{#
 				The newest post is promoted to the featured card and dropped from

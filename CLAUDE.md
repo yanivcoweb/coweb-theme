@@ -123,8 +123,8 @@ production application's path, plus a required reviewer.
 **Staging content is seeded, not authored, since 2026-09-18.** The same
 `seed.php` that builds `coweb.local` ran on the server, from
 `applications/fdpkfwrsnd/private_html/seed/` — outside the webroot, beside
-`seed-media/` and a `wp db export` taken first (`before-seed-*.sql`). Three
-things that run needed:
+`seed-media/` and a `wp db export` taken first (`before-seed-*.sql`). Four
+things a run needs:
 
 - **The seeder looks for `wp-load.php` beside itself or under `app/public`**,
   which is Local's layout. On Cloudways `seed/app/public` is a symlink to
@@ -133,6 +133,11 @@ things that run needed:
 - **`scp` from Git Bash fails on that path** with "No such file or directory"
   although the directory exists. `tar -czf - … | ssh … 'tar -xzf - -C …'` does
   not care.
+- **Call `php8.4`, never plain `php` or `wp`** (2026-12-05). The server's
+  default CLI is PHP 8.2, and Contact Form 7 there requires 8.3 or newer:
+  WordPress dies in the plugin's Composer platform check before WP-CLI or the
+  seeder can do anything. The site itself is fine; only the CLI is old. Run
+  `php8.4 seed.php`, and WP-CLI as `php8.4 /usr/local/bin/wp`.
 - It overwrites every page's `sections`, the menu and the options. That was
   agreed for staging, where nothing had been authored by hand. It is not a
   production procedure.
@@ -153,6 +158,7 @@ inc/
   timber.php                   Timber bootstrap + global Twig context
   setup.php                    theme supports, menus, editor constraints
   post-types.php               `work` CPT, `work_tag` taxonomy, filter chips
+  plugin-type.php              `plugin` CPT, `plugin_tag`, one-time moves, tag filter
   assets.php                   one stylesheet, three scripts, mtime cache-bust
   meta.php                     description, Open Graph, canonical, JSON-LD
   acf-sections.php             every field group, registered in PHP
@@ -186,9 +192,18 @@ assets/scss/
 woocommerce/checkout/          three template overrides, heading levels only
 assets/js/
   menu.js                      mobile drawer
+  header.js                    sticky header: hides scrolling down, back
+                               scrolling up; publishes --site-header-offset
   toc.js                       article TOC, only enqueued on posts
   reveal.js                    section reveal on scroll — the one entry on the
                                behaviour map that needs a script
+  filters.js                   filter chips (work, blog, plugins) swap the
+                               list in place: no reload, no scroll (task #219).
+                               Fetches the chip's page and swaps the section
+                               holding the chips plus `.page-hero`; falls back
+                               to a normal load when the target lacks that
+                               section. Hence taxonomy-work_tag.php renders
+                               archive-work.twig, like /work/.
 ```
 
 Build with `npm run build` (or `npm run dev` to watch). `assets/css/` is
@@ -454,6 +469,19 @@ Rules for section partials:
   toward the end edge on desktop. `hero-main` uses it whenever it has a photo;
   `page-hero` only when its `photo_layout` switch is on (`about`). Its photo
   has to keep its subject on the end edge (left) and leave the start edge dark.
+  Since 2026-12-13 `hero_main` can split that in two: `side_image` is a
+  content image (with alt) in a column of its own on the end edge, its edges
+  masked into the band, and the background goes back to atmosphere. The home
+  page uses both; a side image should be cropped to its subject.
+  From `$bp-laptop` (1200) the `hero-main` photo band is exactly the first
+  screen: `100svh` less `--site-header-height` (published by `header.js`,
+  steady while the bar hides; `--size-header-height` until it runs) and the
+  admin bar, content centred, short padding. Below 1200 it is unchanged.
+  Images are content: the seeder
+  imports them from `E:\Local Sites\coweb\seed-media\` with
+  `coweb_seed_image( $file, $alt )`, keyed by filename so a re-run never
+  duplicates an attachment.
+
 ---
 
 ## Shop
@@ -469,19 +497,6 @@ exception and becomes a second design system:
   the page's own content — the `[woocommerce_cart]`, `[woocommerce_checkout]`
   or `[woocommerce_my_account]` shortcode. `page_content` has no fields.
   `page.twig` is unchanged, and a page without that row still shows nothing of
-  Since 2026-12-13 `hero_main` can split that in two: `side_image` is a
-  content image (with alt) in a column of its own on the end edge, its edges
-  masked into the band, and the background goes back to atmosphere. The home
-  page uses both; a side image should be cropped to its subject.
-  From `$bp-laptop` (1200) the `hero-main` photo band is exactly the first
-  screen: `100svh` less `--site-header-height` (published by `header.js`,
-  steady while the bar hides; `--size-header-height` until it runs) and the
-  admin bar, content centred, short padding. Below 1200 it is unchanged.
-  Images are content: the seeder
-  imports them from `E:\Local Sites\coweb\seed-media\` with
-  `coweb_seed_image( $file, $alt )`, keyed by filename so a re-run never
-  duplicates an attachment.
-
   its content.
 - **Shortcodes, not the cart and checkout blocks.** The blocks are a React
   app with their own stylesheet. A shortcode's templates can be overridden.
@@ -794,18 +809,43 @@ things:
 - **The category archive has no photo.** Its `hero-bg` (2010:385) is a flat
   `surface/base` fill where every other hero in the revision carries an image
   fill, so the `is_home()` gate on the photo is right as written.
-- **The chip row moved into the hero band.** Figma `category-filters`
-  (2065:222) sits above the eyebrow, full bleed, closed by a `border/subtle`
-  rule — not down beside the list, which is where the work index keeps its own
-  (`work-filters`, 13:19, a separate band *below* its hero; don't move that
-  one). It renders on the posts index too, where the frame drops it entirely,
-  for the reason it always did: `post-item` prints its category as text, so
-  chips are the only way into a category archive. `.archive-filters` is its own
-  section rather than a child of the hero because the rule runs edge to edge
-  and because `reveal.js` animates the children of a section's *first* child —
-  folding it in would have taken the heading out of that set. The 37 the frame
-  leaves under the rule comes from `.archive-filters + .page-hero-section`
-  rather than a modifier the template has to remember to pass.
+- **The chip row sits under the hero, as on the work index** (task #219,
+  2026-12-06). Figma `category-filters` (2065:222) draws it above the eyebrow,
+  full bleed, closed by a `border/subtle` rule, and it was built that way at
+  first; the owner asked for the blog to match the work page instead, so the
+  chips are now the first child of `.post-archive__inner`, the same place
+  `work-filters` (13:19) has in `.work-archive__inner`. This is a deliberate
+  deviation from the frame — don't move it back. `.post-archive` takes the
+  `work-archive` spacing when it follows `.page-hero-section` (0 on top, 48
+  under a photo); search results open with the same section and keep their
+  full padding. The row renders on the posts index too, where the frame drops
+  it entirely: `post-item` prints its category as text, so chips are the only
+  way into a category archive.
+- **Top-level pages do the same with their `page_hero` tags** (task #219,
+  2026-12-06: automation, plugins). `page.twig` passes `tags_below` when the
+  page has no parent, and `page-hero.twig` then prints the chips in a
+  `.page-hero-tags` row under the band (48 on top under a photo) instead of
+  inside it. Child pages (single plugins), products and case studies keep
+  their chips in the band.
+- **Plugins are the `plugin` post type, not child pages** (task #219,
+  2026-12-06, `inc/plugin-type.php`). Rewrite slug `plugins`, no archive, so a
+  plugin stays /plugins/<slug>/ and /plugins/ stays the page that lists them:
+  its `child_pages` row has `source: plugin`. A plugin renders through
+  page.twig (`single-plugin.php`), with its hero tags in the band. The
+  breadcrumb puts the plugins page in the middle. `plugin_tag` (flat, like
+  `work_tag`) has no page or query var of its own: the chip row over the
+  cards on /plugins/ filters that page by `?plugin-tag=<slug>#plugins-list`
+  (`coweb_plugin_filters()`, `coweb_child_pages()`), and a single plugin's
+  hero shows its tags as links back there instead of the typed-in labels.
+  With `source: plugin` the section's visible header (eyebrow, heading,
+  intro) is not printed: the chips come first, and only a screen-reader
+  `<h2>` keeps the cards' `<h3>` in order (task #219).
+  A second one-time step (option `coweb_plugin_tags_migration`) turned any
+  `plugin_category` terms into tags, tagged each plugin with its hero
+  labels, and removed the plugins page's own hero chips. The move from pages runs once per site on
+  `init` (option `coweb_plugin_type_migration`): children of the page at
+  path `plugins` become `plugin` posts, with their menu items and the
+  page's `child_pages` source switched over.
 - **`result-count` (22:234)** is drawn on the category archive and nowhere
   else, so it is gated the other way — `not is_home()`. It reads
   `posts.found_posts`, the size of the query rather than of the page, so page

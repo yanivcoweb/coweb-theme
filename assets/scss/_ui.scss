@@ -780,28 +780,31 @@
 
 .article-toc {
   position: sticky;
-  inset-block-start: var(--space-2xl);
+  // `--site-header-offset` is the sticky header's height while it is showing
+  // and 0 while it is tucked away (`assets/js/header.js`), so the TOC steps
+  // down out from under the header and back up with it.
+  inset-block-start: calc(var(--space-2xl) + var(--site-header-offset, 0px));
+  transition: inset-block-start var(--motion-base) var(--ease-standard);
 
   &[hidden] {
     display: none;
   }
 
-  // Figma 2026-09 revision: the head gains the resting card surface the rest of
-  // the page took — the overlay → raised gradient, `--shadow-card`, and a rule
-  // that goes from `border/subtle` to `border/strong`. Written out rather than
-  // reusing `raised-card`, because the frame draws the border on the block end
-  // only and that mixin sets all four sides.
+  // A label, not a card. The 2026-09 frame drew this as a pill — the overlay →
+  // raised gradient, `--shadow-card`, a `border/strong` rule — with the text
+  // flush to the column edge and in text/muted. Beside the featured image,
+  // since 2026-12, that read as an empty bar with a faint word in it, so it is
+  // the accent label the rest of the site uses for eyebrows instead
+  // (`page-hero__eyebrow`): ember text over a hairline rule.
   //
-  // No inline padding, so the label sits flush with the column edge while the
-  // items below are inset by their marker. That is the frame, not an omission.
+  // The inline padding is the items' own inset — their padding plus their 2px
+  // marker — so the label's first letter lines up with the entries below it.
   &__heading {
+    margin-block-end: var(--space-xs);
     padding-block-end: var(--space-sm);
-    color: var(--color-text-muted);
-    background-color: var(--color-surface-raised);
-    background-image: linear-gradient(to right, var(--color-surface-overlay), var(--color-surface-raised));
-    border-block-end: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-card);
+    padding-inline-start: calc(var(--space-sm) + 2px);
+    color: var(--color-text-accent);
+    border-block-end: 1px solid var(--color-border-subtle);
 
     @include text-mono-label;
   }
@@ -1009,6 +1012,7 @@
       background-color: var(--color-scrim-medium);
     }
   }
+
   // The photo hero's scrim (`photo-hero` mixin). Not one flat wash over the
   // whole picture: the subject of a hero photo sits on the end edge and the
   // copy on the start edge, so the darkening runs only under the copy, and a
@@ -1048,7 +1052,6 @@
       }
     }
   }
-
 
   // Above the scrim, as in the frame. Start edge: the right, in Hebrew.
   &__glow {

@@ -10,6 +10,13 @@
 
 	The include list has a fallback: a layout with no partial renders
 	_missing.twig, which warns an editor instead of failing silently.
+
+	`tags_below` is read by page-hero only: on a top-level page (automation,
+	plugins) the hero's chips sit under the band, as on the blog and work
+	index (task #219). A child page, and a single plugin (the `plugin` type,
+	rendered here by single-plugin.php), keep them inside. `tag_chips` are a
+	single plugin's `plugin_tag` terms, linked to /plugins/ filtered by each;
+	page-hero shows them instead of the typed-in labels.
 #}
 
 {% block content %}
@@ -22,7 +29,9 @@
 			with {
 				section: section,
 				layout: section.acf_fc_layout,
-				position: loop.index
+				position: loop.index,
+				tags_below: post.post_type == 'page' and not post.post_parent,
+				tag_chips: post.post_type == 'plugin' ? plugin_tag_chips(post.id) : []
 			} only
 		%}
 	{% endfor %}

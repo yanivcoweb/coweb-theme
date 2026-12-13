@@ -68,6 +68,49 @@ add_action(
 );
 
 /**
+ * Keep the work archive (`/work/`) alive.
+ *
+ * The Custom Post Type Permalink Manager plugin sets `has_archive` to false on
+ * every post type enabled in its settings, expecting a page (its "page slug")
+ * to stand in for the archive. `work` is enabled there with no page, so the
+ * archive vanished: `/work/` gave a 404 and the "עבודות" menu item — a
+ * post-type-archive item — rendered with an empty href.
+ *
+ * The archive is this theme's (archive-work.php), so it is restored here, after
+ * the plugin (priority 10). The plugin's rewrite slug is left as it is, so the
+ * archive follows it. If a page slug is ever set for `work` in the plugin, its
+ * own rewrite rule for that URL is added at 'top' and still wins.
+ */
+add_filter(
+	'register_post_type_args',
+	static function ( array $args, string $post_type ): array {
+		if ( 'work' === $post_type && empty( $args['has_archive'] ) ) {
+			$args['has_archive'] = true;
+		}
+		return $args;
+	},
+	20,
+	2
+);
+
+/**
+ * Rebuild the rewrite rules once after the fix above arrives, so `/work/` works
+ * without anyone saving the Permalinks screen. Bump the version to force it
+ * again. Late on `init`, after every post type and the plugin's rules (20).
+ */
+add_action(
+	'init',
+	static function (): void {
+		$version = 'work-archive-1';
+		if ( get_option( 'coweb_rewrite_version' ) !== $version ) {
+			flush_rewrite_rules( false );
+			update_option( 'coweb_rewrite_version', $version );
+		}
+	},
+	99
+);
+
+/**
  * Filter chips for the work archive: "all" plus every tag actually in use.
  *
  * Terms with no posts are excluded — a filter that leads to an empty result is
@@ -76,23 +119,52 @@ add_action(
  * @return array<int,array{label:string,url:string,active:bool}>
  */
 function coweb_work_filters(): array {
-	$terms = get_terms(
-		array(
-			'taxonomy'   => 'work_tag',
-			'hide_empty' => true,
-		)
+	// On a type's page (/work/sites/, task #220) the chips are the tags of
+	// that type's projects, and each narrows the type's own page
+	// (/work/sites/?work_tag=<slug>) rather than leading to all projects.
+	$type = function_exists( 'coweb_current_work_type' ) ? coweb_current_work_type() : null;
+
+	$args = array(
+		'taxonomy'   => 'work_tag',
+		'hide_empty' => true,
 	);
+
+	if ( $type ) {
+		$args['object_ids'] = get_posts(
+			array(
+				'post_type'      => 'work',
+				'post_status'    => 'publish',
+				'posts_per_page' => -1,
+				'fields'         => 'ids',
+				'no_found_rows'  => true,
+				'tax_query'      => array(
+					array(
+						'taxonomy' => 'work_type',
+						'terms'    => $type->term_id,
+					),
+				),
+			)
+		);
+
+		if ( ! $args['object_ids'] ) {
+			return array();
+		}
+	}
+
+	$terms = get_terms( $args );
 
 	if ( is_wp_error( $terms ) || ! $terms ) {
 		return array();
 	}
 
-	$current = is_tax( 'work_tag' ) ? (int) get_queried_object_id() : 0;
+	$current_slug = (string) get_query_var( 'work_tag' );
+	$current      = $current_slug ? get_term_by( 'slug', $current_slug, 'work_tag' ) : null;
+	$current      = $current instanceof WP_Term ? $current->term_id : 0;
 
 	$filters = array(
 		array(
 			'label'  => 'הכל',
-			'url'    => (string) get_post_type_archive_link( 'work' ),
+			'url'    => $type ? (string) get_term_link( $type ) : (string) get_post_type_archive_link( 'work' ),
 			'active' => 0 === $current,
 		),
 	);
@@ -100,7 +172,9 @@ function coweb_work_filters(): array {
 	foreach ( $terms as $term ) {
 		$filters[] = array(
 			'label'  => $term->name,
-			'url'    => (string) get_term_link( $term ),
+			'url'    => $type
+				? add_query_arg( 'work_tag', $term->slug, (string) get_term_link( $type ) )
+				: (string) get_term_link( $term ),
 			'active' => $term->term_id === $current,
 		);
 	}
@@ -271,10 +345,39 @@ function coweb_reading_time( int $post_id ): int {
  * `with … only`, so the partial cannot see the page it sits on; it asks the
  * query instead, the same way the breadcrumbs do.
  *
- * @param int $parent_id Parent page; 0 means the page being viewed.
+ * With `$source` 'plugin' it lists the `plugin` posts instead, in the same
+ * order — the plugins page, since the plugins stopped being its child pages
+ * (task #219, inc/plugin-type.php).
+ *
+ * @param int    $parent_id Parent page; 0 means the page being viewed.
+ * @param string $source    'children' (default) or 'plugin'.
  * @return array<int,\Timber\Post>
  */
-function coweb_child_pages( int $parent_id = 0 ): array {
+function coweb_child_pages( int $parent_id = 0, string $source = 'children' ): array {
+	if ( 'plugin' === $source ) {
+		// The tag chip chosen on /plugins/ (?plugin-tag=<slug>) narrows it.
+		$tag = function_exists( 'coweb_current_plugin_tag' ) ? coweb_current_plugin_tag() : null;
+
+		return Timber\Timber::get_posts(
+			array(
+				'tax_query'      => $tag ? array(
+					array(
+						'taxonomy' => 'plugin_tag',
+						'terms'    => $tag->term_id,
+					),
+				) : array(),
+				'post_type'      => 'plugin',
+				'post_status'    => 'publish',
+				'orderby'        => array(
+					'menu_order' => 'ASC',
+					'title'      => 'ASC',
+				),
+				'posts_per_page' => -1,
+				'no_found_rows'  => true,
+			)
+		)->to_array();
+	}
+
 	$parent_id = $parent_id ?: (int) get_queried_object_id();
 
 	if ( ! $parent_id ) {

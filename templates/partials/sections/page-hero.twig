@@ -16,6 +16,15 @@
 	most of a screen tall, the copy in a narrow start-edge column, the `photo`
 	scrim instead of the flat 60% one. `about` uses it (2026-12-05). Without a
 	photo it does nothing.
+
+	`tags_below` (passed by page.twig on top-level pages) moves the chips out of
+	the band to a row right under it, the way the blog and work index place
+	their chips (task #219, automation and plugins). Without it they stay in
+	the band, as on single plugins, products and case studies.
+
+	`tag_chips` (a single plugin's `plugin_tag` terms, from page.twig) replace
+	the typed-in labels when there are any: links to /plugins/ filtered by
+	that tag.
 #}
 
 {% set photo = section.background_image and section.photo_layout %}
@@ -37,7 +46,13 @@
 			<p class="page-hero__intro">{{ section.intro }}</p>
 		{% endif %}
 
-		{% if section.tags %}
+		{% if tag_chips %}
+			<ul class="tag-list">
+				{% for chip in tag_chips %}
+					<li>{% include 'partials/ui/tag-chip.twig' with { label: chip.label, url: chip.url } only %}</li>
+				{% endfor %}
+			</ul>
+		{% elseif section.tags and not tags_below %}
 			<ul class="tag-list">
 				{% for tag in section.tags %}
 					<li>{% include 'partials/ui/tag-chip.twig' with { label: tag.label } only %}</li>
@@ -55,3 +70,15 @@
 	} only %}
 
 </section>
+
+{% if section.tags and tags_below %}
+	<div class="page-hero-tags{% if section.background_image %} page-hero-tags--after-background{% endif %}">
+		<div class="container">
+			<ul class="tag-list">
+				{% for tag in section.tags %}
+					<li>{% include 'partials/ui/tag-chip.twig' with { label: tag.label } only %}</li>
+				{% endfor %}
+			</ul>
+		</div>
+	</div>
+{% endif %}

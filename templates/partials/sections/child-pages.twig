@@ -7,20 +7,54 @@
 	whatever `child_pages()` finds, so a new child page appears here on its own.
 	Its card reads the child's featured image, title and excerpt.
 
+	`source` 'plugin' lists the `plugin` posts instead of child pages — the
+	plugins page, since the plugins became their own type (task #219). Then
+	the `tag-chip` row of the work index sits over the cards: "הכל" and every
+	plugin tag in use, each a link to this page filtered by it
+	(?plugin-tag=<slug>#plugins-list, inc/plugin-type.php).
+
+	On the plugins page the header is hidden (only a screen-reader <h2>).
 	The heading is required by the layout, so the cards stay <h3> under the
 	section's <h2> and never skip a level.
 #}
 
-{% set children = child_pages() %}
+{% set source = section.source|default('children') %}
+{% set children = child_pages(0, source) %}
 
-<section class="child-pages">
+<section class="child-pages{% if source == 'plugin' %} child-pages--plugins{% endif %}"{% if source == 'plugin' %} id="plugins-list"{% endif %}>
 	<div class="container child-pages__inner">
 
-		{% include 'partials/ui/section-header.twig' with {
-			eyebrow: section.eyebrow,
-			heading: section.heading,
-			intro: section.intro
-		} only %}
+		{#
+			On the plugins page the chips come first, with no visible header over
+			them (task #219). The <h2> stays for screen readers, so the cards'
+			<h3> still sit under a section heading.
+		#}
+		{% if source == 'plugin' %}
+			<h2 class="screen-reader-text">{{ section.heading|default('התוספים') }}</h2>
+		{% else %}
+			{% include 'partials/ui/section-header.twig' with {
+				eyebrow: section.eyebrow,
+				heading: section.heading,
+				intro: section.intro
+			} only %}
+		{% endif %}
+
+		{% if source == 'plugin' %}
+			{% set filters = plugin_filters() %}
+			{% if filters|length > 1 %}
+				<ul class="tag-list" role="list">
+					{% for filter in filters %}
+						<li>
+							{% include 'partials/ui/tag-chip.twig' with {
+								label: filter.label,
+								url: filter.url,
+								active: filter.active
+							} only %}
+						</li>
+					{% endfor %}
+				</ul>
+			{% endif %}
+		{% endif %}
 
 		{% if children %}
 			<ul class="child-pages__list">

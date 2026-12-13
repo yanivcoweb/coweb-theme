@@ -6,18 +6,21 @@
 	The 2026-09 revision rebuilt the top of this screen and added two blocks to
 	the bottom of it:
 
-	  post-hero      a full-bleed band with a photo behind it, the trail above
-	                 the title and date · reading time below it. It replaces the
-	                 flat `page-hero` the first revision drew here.
+	  post-header    the trail above the title and date · reading time below
+	                 it. It replaces the flat `page-hero` the first revision
+	                 drew here.
+	  post-visual    the featured image, above the trail.
 	  author-box     new — the byline, derived from the post's WordPress author.
 	  related-posts  new — derived from the query, not authored.
 
-	One band of the frame is deliberately not here. `post-visual` is an empty
-	`image-placeholder` labelled "תמונת כותרת" — the featured image — drawn as
-	its own 1200-wide figure under the hero. In WordPress a post has exactly
-	one featured image, and the hero band above already carries it full bleed,
-	so building both would print the same photograph twice inside 400px. The
-	picture appears once, where the frame's *filled* layer puts it.
+	The frame's filled layer laid the featured image behind a full-bleed band,
+	under a 60% scrim, with the title on top. That was built first and taken
+	out in 2026-12: the blog's featured images are social cards with their own
+	headline and icons in them, so behind the title they were cropped to a
+	strip, darkened, and read as text on text. Now the picture is shown whole
+	and uncropped, at the top of the article column, with the trail and the
+	title under it — and the TOC column runs beside all of it, from the top of
+	the picture down, rather than starting at the body.
 
 	The lead paragraph went with the old header for the same kind of reason:
 	the frame has none, and the body's opening paragraph is Body/Large in this
@@ -29,80 +32,78 @@
 	BEM classes on prose it doesn't control.
 
 	The TOC sits on the end edge (left in RTL) as a secondary column at desktop
-	and above the article at mobile, and is built by JS from the rendered h2
-	nodes.
+	and between the title and the body at mobile, and is built by JS from the
+	rendered h2 nodes.
 #}
 
 {% block content %}
-
-	{#
-		The photo behind the header is the post's own featured image.
-
-		An archive takes its hero photo from the options page because a query
-		has no row to carry one; a post is not a query — it already owns
-		exactly one picture, and every post in the blog has one. A site-wide
-		option would put the same photograph behind every article forever,
-		which is the opposite of what a revision that exists to add
-		photography is asking for.
-
-		`section-background.twig` reads an ACF image array, so a Timber image
-		is mapped onto that shape here rather than teaching the partial a
-		second input. `scrim: deep` is the frame's own rgba(11,12,14,0.6), and
-		`eager` because this band is the page's LCP candidate.
-	#}
-	{% set hero_background = post.thumbnail ? {
-		url: post.thumbnail.src,
-		ID: post.thumbnail.id,
-		width: post.thumbnail.width,
-		height: post.thumbnail.height
-	} : null %}
-
-	<section class="post-hero{% if hero_background %} post-hero--background{% endif %}">
-		<div class="container post-hero__inner">
-			{% include 'partials/ui/breadcrumbs.twig' with {} only %}
-
-			<h1 class="post-hero__title"><bdi>{{ post.title }}</bdi></h1>
-
-			{#
-				Date · reading time, below the title — the frame moved it there
-				from above it, and swapped the category for the reading
-				estimate. The category has not gone anywhere: it is the third
-				entry in the trail directly above.
-
-				Reading time is derived from the rendered content. An authored
-				field would be wrong the first time someone edits a paragraph.
-			#}
-			{# `1 דקות` is not Hebrew. One minute is a different noun form, not
-			   the same noun with a different number in front of it. #}
-			{% set minutes = reading_time(post.id) %}
-
-			<p class="post-hero__meta">
-				<time datetime="{{ post.date('c') }}">{{ post.date('d.m.Y') }}</time>
-				· {{ minutes == 1 ? 'דקת קריאה' : minutes ~ ' דקות קריאה' }}
-			</p>
-		</div>
-
-		{# Last child on purpose: reveal.js animates the children of the FIRST child. #}
-		{% include 'partials/ui/section-background.twig' with {
-			image: hero_background,
-			scrim: 'deep',
-			eager: true
-		} only %}
-	</section>
 
 	<article class="article">
 		<div class="container article__inner">
 
 			{#
-				The aside comes first in the DOM on purpose. Figma stacks the TOC
-				*above* the article at 390 and puts it beside it at 1440, and DOM
-				order is what a single-column grid follows — so the two-column
-				case is the one placed explicitly, in _blocks.scss.
+				Three grid items, in this DOM order: the head (picture, trail,
+				title), the TOC, the body. A single column stacks them in that
+				order, so at 390 the reader gets the title first and the TOC
+				between it and the text, as Figma draws the TOC there.
 
-				Doing it the other way round and reordering visually on mobile
-				would leave the TOC drawn above the article but tabbed after it.
+				At desktop the TOC is placed by hand in the end track (left, in
+				RTL) and spans both rows, so its column starts level with the top
+				of the picture rather than the top of the body. Tab order follows
+				the DOM in both cases — nothing is reordered only visually.
 			#}
 			<div class="article__columns">
+				<header class="article__head">
+					{#
+						The featured image, whole. Its alt is the media library's
+						own field — these cards carry words, so an empty alt
+						hides them from a screen reader. `eager` because this is
+						the page's LCP candidate.
+					#}
+					{% if post.thumbnail %}
+						{% set visual = post.thumbnail %}
+						{% set visual_srcset = function('wp_get_attachment_image_srcset', visual.id, 'full') %}
+
+						<figure class="post-visual">
+							<img
+								class="post-visual__image"
+								src="{{ visual.src }}"
+								{% if visual_srcset %}srcset="{{ visual_srcset }}" sizes="(min-width: 47.5rem) 760px, 100vw"{% endif %}
+								width="{{ visual.width }}"
+								height="{{ visual.height }}"
+								alt="{{ visual.alt }}"
+								loading="eager"
+								fetchpriority="high"
+								decoding="async"
+							>
+						</figure>
+					{% endif %}
+
+					<div class="post-header">
+						{% include 'partials/ui/breadcrumbs.twig' with {} only %}
+
+						<h1 class="post-header__title"><bdi>{{ post.title }}</bdi></h1>
+
+						{#
+							Date · reading time, below the title — the frame moved it there
+							from above it, and swapped the category for the reading
+							estimate. The category has not gone anywhere: it is the third
+							entry in the trail directly above.
+
+							Reading time is derived from the rendered content. An authored
+							field would be wrong the first time someone edits a paragraph.
+						#}
+						{# `1 דקות` is not Hebrew. One minute is a different noun form, not
+						   the same noun with a different number in front of it. #}
+						{% set minutes = reading_time(post.id) %}
+
+						<p class="post-header__meta">
+							<time datetime="{{ post.date('c') }}">{{ post.date('d.m.Y') }}</time>
+							· {{ minutes == 1 ? 'דקת קריאה' : minutes ~ ' דקות קריאה' }}
+						</p>
+					</div>
+				</header>
+
 				<aside class="article__aside">
 					{% include 'partials/ui/article-toc.twig' with { post: post } only %}
 				</aside>

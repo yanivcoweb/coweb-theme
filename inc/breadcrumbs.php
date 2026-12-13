@@ -60,6 +60,26 @@ function coweb_breadcrumbs(): array {
 					'url'   => get_category_link( $categories[0] ),
 				);
 			}
+		} elseif ( 'plugin' === $post_type ) {
+			// No archive: the plugins page (/plugins/) lists them, so the trail
+			// reads בית › תוספים › <plugin>, as when they were its child pages.
+			$plugins_page = coweb_plugins_page_id();
+
+			if ( $plugins_page ) {
+				$crumbs[] = array(
+					'title' => get_the_title( $plugins_page ),
+					'url'   => get_permalink( $plugins_page ),
+				);
+			}
+		} elseif ( 'work' === $post_type && function_exists( 'coweb_work_type_of' ) && coweb_work_type_of( $post_id ) ) {
+			// Under its type, as in the top menu: בית › אתרים › <project>
+			// (task #220).
+			$type = coweb_work_type_of( $post_id );
+
+			$crumbs[] = array(
+				'title' => $type->name,
+				'url'   => (string) get_term_link( $type ),
+			);
 		} elseif ( 'product' !== $post_type ) {
 			// A product has no archive crumb: the catalogue answers 404 until it
 			// is designed (inc/shop.php), and a trail must not link to a dead page.

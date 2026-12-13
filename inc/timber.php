@@ -66,6 +66,14 @@ function coweb_archive_title(): string {
 		return $blog_id ? get_the_title( $blog_id ) : 'בלוג';
 	}
 
+	// A type's page with a tag chosen (/work/sites/?work_tag=x) is still the
+	// type's page; WordPress would name it after the tag.
+	$type = function_exists( 'coweb_current_work_type' ) ? coweb_current_work_type() : null;
+
+	if ( $type ) {
+		return $type->name;
+	}
+
 	return wp_strip_all_tags( get_the_archive_title() );
 }
 
