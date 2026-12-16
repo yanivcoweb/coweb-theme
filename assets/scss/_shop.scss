@@ -776,6 +776,39 @@
   border-block-start: 1px solid var(--color-border-subtle);
 }
 
+// The sites a license product's key runs on: one row each, with its own
+// "disconnect" button at the row's end.
+.cwl-license-sites {
+  margin: 0;
+  margin-block: var(--space-md);
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs) var(--space-sm);
+    padding-block: var(--space-sm);
+    border-block-start: 1px solid var(--color-border-subtle);
+  }
+
+  a[dir="ltr"] {
+    color: var(--color-text-primary);
+    overflow-wrap: anywhere;
+  }
+
+  small {
+    color: var(--color-text-secondary);
+
+    @include text-small;
+  }
+
+  .cwl-inline {
+    margin-inline-start: auto;
+  }
+}
+
 // ── Sign in and sign up — the Custom Login Users plugin ─────────────────────
 //
 // The same exception on the same terms: the markup is the plugin's, so these
