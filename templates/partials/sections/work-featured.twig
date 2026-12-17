@@ -1,0 +1,40 @@
+{#
+	ACF layout: work_featured — the large project cards on a work type's page
+	(2026-12-13). No Figma frame: `work-selected`'s header over a column of
+	`project-feature` cards, one per row, so one project or three both fill
+	the band and none is left alone on a row.
+
+	`style`: `rows` alternates the picture's side from card to card;
+	`spotlight` is for one project, its picture across the card and its
+	figures large; `columns` is three short cards side by side.
+
+	As in work-selected, the relationship field returns WP_Post objects and
+	`get_post()` turns each into a Timber post.
+#}
+
+{% set style = section.style in ['spotlight', 'columns'] ? section.style : 'rows' %}
+
+{% if section.projects %}
+	<section class="work-featured work-featured--{{ style }}">
+		<div class="container work-featured__inner">
+
+			{% include 'partials/ui/section-header.twig' with {
+				eyebrow: section.eyebrow,
+				heading: section.heading,
+				intro: section.intro
+			} only %}
+
+			<ul class="work-featured__list" role="list">
+				{% for project in section.projects %}
+					<li>
+						{% include 'partials/ui/project-feature.twig' with {
+							post: get_post(project),
+							variant: style == 'spotlight' ? 'spotlight' : (style == 'columns' ? 'compact' : '')
+						} only %}
+					</li>
+				{% endfor %}
+			</ul>
+
+		</div>
+	</section>
+{% endif %}

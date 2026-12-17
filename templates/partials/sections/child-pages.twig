@@ -13,7 +13,10 @@
 	plugin tag in use, each a link to this page filtered by it
 	(?plugin-tag=<slug>#plugins-list, inc/plugin-type.php).
 
-	On the plugins page the header is hidden (only a screen-reader <h2>).
+	On the plugins page the header is hidden (only a screen-reader <h2>) while
+	the section sits straight under the hero. Further down the page, after
+	other rows (2026-12-13), chips with nothing over them would not say what
+	they filter, so the header is printed.
 	The heading is required by the layout, so the cards stay <h3> under the
 	section's <h2> and never skip a level.
 #}
@@ -29,7 +32,7 @@
 			them (task #219). The <h2> stays for screen readers, so the cards'
 			<h3> still sit under a section heading.
 		#}
-		{% if source == 'plugin' %}
+		{% if source == 'plugin' and position|default(2) <= 2 %}
 			<h2 class="screen-reader-text">{{ section.heading|default('התוספים') }}</h2>
 		{% else %}
 			{% include 'partials/ui/section-header.twig' with {

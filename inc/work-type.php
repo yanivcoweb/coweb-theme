@@ -351,3 +351,111 @@ add_action(
 	},
 	101
 );
+
+/**
+ * A work type's page composes from the same `sections` stack as a page
+ * (2026-12-13): the field group is also placed on the term, and
+ * archive-work.twig runs the rows above. A type with no rows — and /work/
+ * itself, and a tag's archive — keeps the plain hero over the grid.
+ *
+ * @return array<int,array<string,mixed>>
+ */
+function coweb_work_type_sections(): array {
+	$type = coweb_current_work_type();
+
+	if ( ! $type || ! function_exists( 'get_field' ) ) {
+		return array();
+	}
+
+	$sections = get_field( 'sections', 'term_' . $type->term_id );
+
+	return is_array( $sections ) ? $sections : array();
+}
+
+/**
+ * What a large project card says, read from the project's own case study:
+ * its first two headed text blocks (the challenge and what was built) and its
+ * stat row. Derived, so the card and the case study cannot disagree; a project
+ * without them gives empty lists and the card falls back to the excerpt.
+ *
+ * A plugin's page is built differently, so its card is too: its text blocks
+ * are installation notes, not a story, and what it does is the titles of its
+ * `capabilities_grid` cards. Those come back as `points`, with no blocks, and
+ * the card prints the excerpt over them.
+ *
+ * @param int $post_id A `work` or `plugin` post.
+ * @return array{blocks:array<int,array{heading:string,text:string}>,points:array<int,string>,stats:array<int,array{value:string,label:string}>}
+ */
+function coweb_work_summary( int $post_id ): array {
+	$summary = array(
+		'blocks' => array(),
+		'points' => array(),
+		'stats'  => array(),
+	);
+
+	$is_plugin = 'plugin' === get_post_type( $post_id );
+
+	$sections = function_exists( 'get_field' ) ? get_field( 'sections', $post_id ) : null;
+
+	if ( ! is_array( $sections ) ) {
+		return $summary;
+	}
+
+	foreach ( $sections as $section ) {
+		$layout = $section['acf_fc_layout'] ?? '';
+
+		if ( $is_plugin && 'capabilities_grid' === $layout && ! $summary['points'] ) {
+			foreach ( (array) ( $section['cards'] ?? array() ) as $card ) {
+				$title = trim( (string) ( $card['title'] ?? '' ) );
+
+				if ( '' !== $title ) {
+					$summary['points'][] = $title;
+				}
+			}
+		}
+
+		if ( ! $is_plugin && 'text_blocks' === $layout && ! $summary['blocks'] ) {
+			foreach ( (array) ( $section['blocks'] ?? array() ) as $block ) {
+				$heading = trim( (string) ( $block['heading'] ?? '' ) );
+				$text    = trim( wp_strip_all_tags( (string) ( $block['body'] ?? '' ) ) );
+
+				if ( '' !== $heading && '' !== $text ) {
+					$summary['blocks'][] = array(
+						'heading' => $heading,
+						'text'    => $text,
+					);
+				}
+
+				if ( 2 === count( $summary['blocks'] ) ) {
+					break;
+				}
+			}
+		}
+
+		if ( 'stat_row' === $layout && ! $summary['stats'] ) {
+			foreach ( (array) ( $section['stats'] ?? array() ) as $stat ) {
+				$value = trim( (string) ( $stat['value'] ?? '' ) );
+				$label = trim( (string) ( $stat['label'] ?? '' ) );
+
+				if ( '' !== $value && '' !== $label ) {
+					$summary['stats'][] = array(
+						'value' => $value,
+						'label' => $label,
+					);
+				}
+			}
+		}
+	}
+
+	return $summary;
+}
+
+add_filter(
+	'timber/twig/functions',
+	static function ( array $functions ): array {
+		$functions['work_type_sections'] = array( 'callable' => 'coweb_work_type_sections' );
+		$functions['work_summary']       = array( 'callable' => 'coweb_work_summary' );
+
+		return $functions;
+	}
+);

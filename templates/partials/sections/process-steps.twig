@@ -3,11 +3,21 @@
 
 	Step numbers are generated, exactly like the capability card index.
 
+	Four steps is the frame. Three or five get a modifier, so three fill the
+	row and five sit on one row from 1200 (2026-12-13, the work types' pages).
+
+	`style` is the frame's row by default. `timeline` is one column of steps
+	with the header beside it from desktop, for longer descriptions; `track`
+	is a line with a point per step, across from desktop and down below it.
+	Same markup in all three.
+
 	With `background_image`: a 65% scrim, and each step becomes a lifted panel.
 #}
 
+{% set style = section.style in ['timeline', 'track'] ? section.style : 'row' %}
+
 <section class="process-steps{% if section.background_image %} process-steps--background{% endif %}">
-	<div class="container process-steps__inner">
+	<div class="container process-steps__inner{% if style != 'row' %} process-steps__inner--{{ style }}{% endif %}">
 
 		{% include 'partials/ui/section-header.twig' with {
 			eyebrow: section.eyebrow,
@@ -16,7 +26,7 @@
 		} only %}
 
 		{% if section.steps %}
-			<ol class="process-steps__list">
+			<ol class="process-steps__list{% if style != 'row' %} process-steps__list--{{ style }}{% elseif section.steps|length in [3, 5] %} process-steps__list--{{ section.steps|length }}{% endif %}">
 				{% for step in section.steps %}
 					<li class="process-step">
 						<p class="process-step__number">{{ '%02d'|format(loop.index) }}</p>

@@ -127,4 +127,12 @@
 
 		</div>
 	</section>
+
+	{# As on the work index: no `sections` row here, so the closing band is an
+	   option. On the category archives too, which render through this file. #}
+	{% if options.blog_archive_cta.link.url %}
+		{% include 'partials/sections/cta-band.twig' with {
+			section: options.blog_archive_cta
+		} only %}
+	{% endif %}
 {% endblock %}

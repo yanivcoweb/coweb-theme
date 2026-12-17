@@ -303,6 +303,22 @@ function coweb_section_layouts(): array {
 				coweb_section_header_fields( 'proc' ),
 				array(
 					coweb_field(
+						'proc_style',
+						'style',
+						'תצוגה',
+						'select',
+						array(
+							'choices'       => array(
+								'row' => 'שורה (ברירת המחדל)',
+								'timeline' => 'ציר אנכי, הכותרת בצד',
+								'track' => 'מסלול עם נקודות',
+							),
+							'default_value' => 'row',
+							'return_format' => 'value',
+							'instructions'  => 'שורה מתאימה לשלושה עד חמישה שלבים קצרים. ציר אנכי מתאים לתיאורים ארוכים יותר. מסלול מדגיש שהשלבים באים זה אחרי זה.',
+						)
+					),
+					coweb_field(
 						'proc_steps',
 						'steps',
 						'שלבים',
@@ -367,6 +383,92 @@ function coweb_section_layouts(): array {
 						array( 'return_format' => 'array' )
 					),
 				)
+			),
+		),
+
+		// ── work_featured ────────────────────────────────────────────────────
+		// The large cards on a work type's page (2026-12-13). Only the projects
+		// are picked here: each card reads the project itself — its picture,
+		// its tags, the first two headed blocks of its case study and its
+		// stat row (coweb_work_summary()). Nothing is written twice, so a card
+		// cannot drift from the case study it leads to.
+		'layout_work_featured' => array(
+			'key'        => 'layout_work_featured',
+			'name'       => 'work_featured',
+			'label'      => 'פרויקטים מובילים',
+			'display'    => 'block',
+			'sub_fields' => array_merge(
+				coweb_section_header_fields( 'wf' ),
+				array(
+					coweb_field(
+						'wf_style',
+						'style',
+						'תצוגה',
+						'select',
+						array(
+							'choices'       => array(
+								'rows' => 'שורות: טקסט ותמונה לסירוגין',
+								'spotlight' => 'זרקור: פרויקט אחד בגדול',
+								'columns' => 'עמודות: שלושה כרטיסים קצרים',
+							),
+							'default_value' => 'rows',
+							'return_format' => 'value',
+							'instructions'  => 'שורות מתאימות לשניים או שלושה פרויקטים. זרקור מתאים לפרויקט אחד. בעמודות הכרטיס קצר: התקציר והמספרים בלבד.',
+						)
+					),
+					coweb_field(
+						'wf_projects',
+						'projects',
+						'פרויקטים',
+						'relationship',
+						array(
+							// Plugins too, since the plugins page took the same
+							// skeleton: a plugin's card reads its own page.
+							'post_type'     => array( 'work', 'plugin' ),
+							'taxonomy'      => array(),
+							'filters'       => array( 'search', 'taxonomy' ),
+							'return_format' => 'object',
+							'min'           => 1,
+							'max'           => 3,
+							'instructions'  => 'עד שלושה. הסדר כאן הוא סדר התצוגה. הטקסט והמספרים בכרטיס נלקחים מעמוד הפרויקט: שני הבלוקים הראשונים של "בלוקי טקסט" ו"שורת נתונים". פרויקט בלי אלה מוצג עם התקציר שלו. בתוסף מוצגים התקציר, כותרות הכרטיסים של "מה הוא עושה" ושורת הנתונים.',
+						)
+					),
+				)
+			),
+		),
+
+		// ── work_archive ─────────────────────────────────────────────────────
+		// The project grid of the page being viewed — every project of the
+		// work type, with its tag chips and paging. It has no projects field:
+		// the list is the page's own query. A type's page without this row has
+		// no grid, which is how מערכות and אפליקציות show their projects as
+		// large cards only.
+		'layout_work_archive' => array(
+			'key'        => 'layout_work_archive',
+			'name'       => 'work_archive',
+			'label'      => 'כל הפרויקטים של הסוג',
+			'display'    => 'block',
+			'sub_fields' => array(
+				coweb_field(
+					'wa_eyebrow',
+					'eyebrow',
+					'תווית עליונה',
+					'text',
+					array(
+						'instructions' => 'הרשת מציגה את כל הפרויקטים של סוג העבודה, עם תגיות הסינון. היא מוצגת רק בעמוד של סוג עבודה, לא בעמוד רגיל.',
+					)
+				),
+				coweb_field( 'wa_heading', 'heading', 'כותרת', 'text' ),
+				coweb_field(
+					'wa_intro',
+					'intro',
+					'פסקת פתיחה',
+					'textarea',
+					array(
+						'rows'      => 2,
+						'new_lines' => '',
+					)
+				),
 			),
 		),
 
@@ -512,6 +614,48 @@ function coweb_section_layouts(): array {
 					array(
 						'rows'      => 3,
 						'new_lines' => '',
+					)
+				),
+				// "למי זה מתאים" on a work type's page (2026-12-13): a label and
+				// a few short lines under the intro. Empty, the band is unchanged.
+				coweb_field(
+					'ph_points_label',
+					'points_label',
+					'כותרת הרשימה',
+					'text',
+					array(
+						'instructions' => 'לא חובה. למשל "למי זה מתאים". מוצגת מעל הרשימה שלמטה.',
+					)
+				),
+				coweb_field(
+					'ph_points',
+					'points',
+					'רשימה קצרה',
+					'repeater',
+					array(
+						'layout'       => 'table',
+						'max'          => 5,
+						'button_label' => 'הוספת שורה',
+						'instructions' => 'לא חובה. שורה קצרה לכל פריט, עד חמש.',
+						'sub_fields'   => array(
+							coweb_field( 'ph_point_text', 'text', 'שורה', 'text' ),
+						),
+					)
+				),
+				coweb_field(
+					'ph_points_style',
+					'points_style',
+					'תצוגת הרשימה',
+					'select',
+					array(
+						'choices'       => array(
+							'list' => 'רשימה מתחת לפתיחה',
+							'panel' => 'לוח בצד הטקסט',
+							'cards' => 'כרטיסים בשורה',
+						),
+						'default_value' => 'list',
+						'return_format' => 'value',
+						'instructions'  => 'איך מוצגת הרשימה הקצרה. בלי רשימה אין לזה השפעה.',
 					)
 				),
 				coweb_field(
@@ -1033,6 +1177,15 @@ add_action(
 							'value'    => 'plugin',
 						),
 					),
+					// A work type's page (/work/sites/) is a term, not a post,
+					// and since 2026-12-13 it composes from the same stack.
+					array(
+						array(
+							'param'    => 'taxonomy',
+							'operator' => '==',
+							'value'    => 'work_type',
+						),
+					),
 				),
 				'fields'                => array(
 					coweb_field(
@@ -1132,40 +1285,51 @@ add_action(
 					 * cta_band layout has, so single.twig can hand it straight to
 					 * the existing partial without a second template.
 					 */
-					coweb_field(
-						'opt_article_cta',
-						'article_cta',
-						'רצועת סיום בכתבות',
-						'group',
-						array(
-							'instructions' => 'מוצגת בסוף כל פוסט בבלוג. בלי קישור — לא מוצגת כלל.',
-							'sub_fields'   => array(
-								coweb_field( 'opt_article_cta_heading', 'heading', 'כותרת', 'text' ),
-								coweb_field( 'opt_article_cta_sub', 'sub', 'משפט משנה', 'textarea', array( 'rows' => 2 ) ),
-								coweb_field(
-									'opt_article_cta_link',
-									'link',
-									'כפתור',
-									'link',
-									array( 'return_format' => 'array' )
-								),
-								coweb_field(
-									'opt_article_cta_image',
-									'image',
-									'תמונה',
-									'image',
-									array(
-										'return_format' => 'array',
-										'preview_size'  => 'medium',
-										'mime_types'    => 'jpg,jpeg,png,webp',
-										'instructions'  => 'אופציונלי. מוצגת בצד שמאל, ליד הטקסט.',
-									)
-								),
-							),
-						)
-					),
+					coweb_cta_group_field( 'article_cta', 'רצועת סיום בכתבות', 'מוצגת בסוף כל פוסט בבלוג. בלי קישור — לא מוצגת כלל.' ),
+					/*
+					 * The same band for the two indexes that are queries and
+					 * so have no `sections` row to end with one: the work
+					 * index (and a work type with no rows of its own), and
+					 * the blog index with its category archives.
+					 */
+					coweb_cta_group_field( 'work_archive_cta', 'רצועת סיום בעמוד העבודות', 'מוצגת בסוף עמוד העבודות, ובסוף סוג עבודה שאין לו סקשנים משלו. בלי קישור — לא מוצגת כלל.' ),
+					coweb_cta_group_field( 'blog_archive_cta', 'רצועת סיום בבלוג', 'מוצגת בסוף עמוד הבלוג ועמודי הקטגוריות. בלי קישור — לא מוצגת כלל.' ),
 				),
 			)
 		);
 	}
 );
+
+/**
+ * An options group with the four fields of the `cta_band` layout, so a
+ * template that is not built from sections can hand it to `cta-band.twig`.
+ * Keys are `opt_<name>_<field>`, which is what `article_cta` always had.
+ */
+function coweb_cta_group_field( string $name, string $label, string $instructions ): array {
+	return coweb_field(
+		'opt_' . $name,
+		$name,
+		$label,
+		'group',
+		array(
+			'instructions' => $instructions,
+			'sub_fields'   => array(
+				coweb_field( 'opt_' . $name . '_heading', 'heading', 'כותרת', 'text' ),
+				coweb_field( 'opt_' . $name . '_sub', 'sub', 'משפט משנה', 'textarea', array( 'rows' => 2 ) ),
+				coweb_field( 'opt_' . $name . '_link', 'link', 'כפתור', 'link', array( 'return_format' => 'array' ) ),
+				coweb_field(
+					'opt_' . $name . '_image',
+					'image',
+					'תמונה',
+					'image',
+					array(
+						'return_format' => 'array',
+						'preview_size'  => 'medium',
+						'mime_types'    => 'jpg,jpeg,png,webp',
+						'instructions'  => 'אופציונלי. מוצגת בצד שמאל, ליד הטקסט.',
+					)
+				),
+			),
+		)
+	);
+}

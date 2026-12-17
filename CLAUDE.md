@@ -482,6 +482,61 @@ Rules for section partials:
   `coweb_seed_image( $file, $alt )`, keyed by filename so a re-run never
   duplicates an attachment.
 
+**A work type's page is a `sections` stack too, since 2026-12-13.** The
+`sections` group is also placed on the `work_type` term, and
+`archive-work.twig` runs the rows (`work_type_sections()`); a type with no
+rows, /work/ and a tag's archive keep the plain hero over the grid. Three
+things came with it, none with a Figma frame:
+
+- **`work_archive` is the grid as a row.** It picks nothing: the list is the
+  page's query, passed in as `posts`, so on an ordinary page it prints
+  nothing. A type without the row has no grid — מערכות and אפליקציות show
+  their projects as large cards only, so a new project there has to be added
+  to the `work_featured` row. `.work-archive` drops its top padding only
+  straight under `.page-hero-section` now.
+- **`work_featured` is the large cards**, `ui/project-feature.twig`, one per
+  row. Only the projects are picked; the card's text and figures are read
+  from the project's own case study by `coweb_work_summary()` — its first two
+  headed `text_blocks` and its `stat_row`. Do not add card fields to a
+  project: that would be a second place to write the same thing.
+- **`page_hero` has `points_label` / `points`** ("למי זה מתאים"), and
+  `process_steps` takes a `--3` / `--5` list modifier from the step count.
+- **The three pages are not one template, on purpose** (Yaniv, 2026-12-13:
+  they looked alike). Each of the three layouts has a style select, and each
+  page takes a different one and a different row order: `page_hero`
+  `points_style` (`list` / `panel` / `cards`), `process_steps` `style`
+  (`row` / `timeline` / `track`), `work_featured` `style` (`rows` /
+  `spotlight` / `columns`). The markup is the same in every style; only the
+  modifier class changes. אתרים is list, row, rows, then the grid; מערכות is
+  panel, spotlight first, then timeline; אפליקציות is cards on a flat hero,
+  columns, then track. Pick by the content — one project is a spotlight,
+  three short ones are columns — not to match a sibling page.
+
+- **Every page closes with its own call to action** (2026-12-13, Yaniv): a
+  `cta_band` that asks for what that page is about, not one shared band.
+  Pages built from sections carry it as their last row. The indexes that are
+  queries take it from the options page: `work_archive_cta` (the work index,
+  and a work type with no rows) and `blog_archive_cta` (the blog index and
+  its categories), next to `article_cta`; all three come from
+  `coweb_cta_group_field()`. /contact/ has none — the form is the call to
+  action — and a plugin page closes with its download. The copy is in
+  `coweb_seed_cta()` in `seed.php`; `--only=ctas` writes the bands alone.
+- **/plugins/ explains before it lists** (2026-12-13): hero, a
+  `capabilities_grid` saying what a plugin is and three ways it helps,
+  `process_steps` (track) on how a plugin is built, then the `child_pages`
+  list and the CTA. A first version led with three large plugin cards and
+  closed with installation steps; Yaniv rejected it, so do not bring it back.
+  `work_featured` takes `plugin` posts too, and a plugin's card differs:
+  `coweb_work_summary()` returns the titles of its `capabilities_grid` cards
+  as `points` and no blocks, because a plugin's text blocks are installation
+  notes. `child_pages` with `source: plugin` hides its header only straight
+  under the hero (`position` 2); lower down it is printed, so the chips have
+  a heading. `seed.php --only=plugins-page` writes that page alone.
+
+The rows are written by `seed.php` (`--only=work-types` writes them and
+nothing else). Their copy is a draft, not Yaniv's. /work/automations/ has no
+rows on purpose: the automations page is /automation/.
+
 ---
 
 ## Shop
@@ -732,7 +787,7 @@ When implementing from Figma:
 
 ## Known state
 
-**The theme is built and compiles.** Eighteen section layouts, every one with a
+**The theme is built and compiles.** Twenty section layouts, every one with a
 matching partial and block — the naming chain is unbroken end to end.
 
 **`child_pages` is the eighteenth, 2026-11-10, and the only layout with no Figma

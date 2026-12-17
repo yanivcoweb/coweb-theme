@@ -1,70 +1,69 @@
 {% extends "base.twig" %}
 
 {#
-	Work index. A project grid, not a post list, which is why it does not
-	inherit from index.twig.
+	Work index, a tag's archive and a work type's page. A project grid, not a
+	post list, which is why it does not inherit from index.twig.
 
-	Two bands, because that is how Figma draws it: a full-bleed `page-hero`
-	whose photo runs edge to edge, then the filters and the grid inside the
-	container. The archive is a query and has no `sections` row, so the hero's
-	photo comes from the options page rather than from a layout.
+	A work type (/work/sites/ — inc/work-type.php) composes from the same
+	`sections` stack as a page since 2026-12-13: the field group is placed on
+	the term too, and the loop below is page.twig's. The grid is then one of
+	the rows, `work_archive`, so an editor places it — and a type without that
+	row has no grid at all.
+
+	Without rows — /work/, a tag, a type nobody has written yet — it is the
+	two bands Figma draws: a full-bleed `page-hero` whose photo runs edge to
+	edge, then the filters and the grid inside the container. The archive is a
+	query and has no `sections` row, so the hero's photo comes from the options
+	page rather than from a layout.
 #}
 
 {% block content %}
-	{% set hero_background = options.work_archive_background_image %}
+	{% set sections = work_type_sections() %}
 
-	<section class="page-hero-section{% if hero_background %} page-hero-section--background{% endif %}">
-		<header class="container page-hero">
-			{% include 'partials/ui/breadcrumbs.twig' with {} only %}
-			<h1 class="page-hero__title">{{ title|default('עבודות') }}</h1>
-			{% if description %}
-				<p class="page-hero__intro">{{ description }}</p>
-			{% endif %}
-		</header>
+	{% if sections %}
+		{% for section in sections %}
+			{% include
+				[
+					'partials/sections/' ~ section.acf_fc_layout|replace({'_': '-'}) ~ '.twig',
+					'partials/_missing.twig'
+				]
+				with {
+					section: section,
+					layout: section.acf_fc_layout,
+					position: loop.index,
+					posts: posts
+				} only
+			%}
+		{% endfor %}
+	{% else %}
+		{% set hero_background = options.work_archive_background_image %}
 
-		{# Last child on purpose: reveal.js animates the children of the FIRST child. #}
-		{% include 'partials/ui/section-background.twig' with {
-			image: hero_background,
-			scrim: 'deep',
-			eager: true
-		} only %}
-	</section>
+		<section class="page-hero-section{% if hero_background %} page-hero-section--background{% endif %}">
+			<header class="container page-hero">
+				{% include 'partials/ui/breadcrumbs.twig' with {} only %}
+				<h1 class="page-hero__title">{{ title|default('עבודות') }}</h1>
+				{% if description %}
+					<p class="page-hero__intro">{{ description }}</p>
+				{% endif %}
+			</header>
 
-	<section class="work-archive">
-		<div class="container work-archive__inner">
+			{# Last child on purpose: reveal.js animates the children of the FIRST child. #}
+			{% include 'partials/ui/section-background.twig' with {
+				image: hero_background,
+				scrim: 'deep',
+				eager: true
+			} only %}
+		</section>
 
-			{% set filters = work_filters() %}
-			{% if filters|length > 1 %}
-				<ul class="tag-list" role="list">
-					{% for filter in filters %}
-						<li>
-							{% include 'partials/ui/tag-chip.twig' with {
-								label: filter.label,
-								url: filter.url,
-								active: filter.active
-							} only %}
-						</li>
-					{% endfor %}
-				</ul>
-			{% endif %}
+		{% include 'partials/sections/work-archive.twig' with { section: {}, posts: posts } only %}
 
-			{# `posts` is a Timber PostQuery, which extends ArrayObject: Countable,
-			   but an object, so plain `{% if posts %}` is true even when it holds
-			   nothing and the empty state below is unreachable. `|length` counts. #}
-			{% if posts|length %}
-				<ul class="work-archive__grid">
-					{% for post in posts %}
-						<li>
-							{% include 'partials/ui/project-card.twig' with { post: post, level: 2 } only %}
-						</li>
-					{% endfor %}
-				</ul>
-
-				{% include 'partials/ui/pagination.twig' with { pagination: posts.pagination(3) } only %}
-			{% else %}
-				<p class="work-archive__empty">אין כאן פרויקטים עדיין.</p>
-			{% endif %}
-
-		</div>
-	</section>
+		{# A query has no `sections` row to end with a cta_band, so the band
+		   comes from the options page. Outside the work-archive section, so
+		   the chips do not swap it. #}
+		{% if options.work_archive_cta.link.url %}
+			{% include 'partials/sections/cta-band.twig' with {
+				section: options.work_archive_cta
+			} only %}
+		{% endif %}
+	{% endif %}
 {% endblock %}

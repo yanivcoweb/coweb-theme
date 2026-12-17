@@ -62,7 +62,7 @@ function coweb_meta_trim( string $text, int $limit = 160 ): string {
  * @param int $post_id Post to read.
  * @return string
  */
-function coweb_meta_section_intro( int $post_id ): string {
+function coweb_meta_section_intro( $post_id ): string {
 	if ( ! function_exists( 'get_field' ) ) {
 		return '';
 	}
@@ -129,9 +129,19 @@ function coweb_meta_description(): string {
 			$text = coweb_meta_section_intro( $blog_id );
 		}
 	} elseif ( is_archive() ) {
+		// A work type's page is sections too (2026-12-13): its hero intro is
+		// its summary, as on a page.
+		$type = function_exists( 'coweb_current_work_type' ) ? coweb_current_work_type() : null;
+
+		if ( $type ) {
+			$text = coweb_meta_section_intro( 'term_' . $type->term_id );
+		}
+
 		// Covers a term description and anything a plugin or the theme filters
 		// in, which term_description() alone does not.
-		$text = (string) get_the_archive_description();
+		if ( '' === trim( $text ) ) {
+			$text = (string) get_the_archive_description();
+		}
 	}
 
 	if ( '' === trim( $text ) ) {

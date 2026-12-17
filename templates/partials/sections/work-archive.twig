@@ -1,0 +1,62 @@
+{#
+	ACF layout: work_archive — Figma `work-index`'s filters and grid.
+
+	The grid of the page's own query: /work/, a tag's archive, or a work
+	type's page, where it is a row an editor places among the others. It picks
+	no projects — `posts` comes from the template, so on an ordinary page,
+	where there is no project query, it prints nothing.
+
+	The header is optional. With a heading the cards sit under an <h2> and are
+	<h3>; without one they are directly under the page's <h1>, as on /work/.
+
+	The chips and the list stay inside this one section: filters.js swaps the
+	section a chip sits in.
+#}
+
+{% if posts is defined and posts is not null %}
+	<section class="work-archive">
+		<div class="container work-archive__inner">
+
+			{% if section.heading %}
+				{% include 'partials/ui/section-header.twig' with {
+					eyebrow: section.eyebrow,
+					heading: section.heading,
+					intro: section.intro
+				} only %}
+			{% endif %}
+
+			{% set filters = work_filters() %}
+			{% if filters|length > 1 %}
+				<ul class="tag-list" role="list">
+					{% for filter in filters %}
+						<li>
+							{% include 'partials/ui/tag-chip.twig' with {
+								label: filter.label,
+								url: filter.url,
+								active: filter.active
+							} only %}
+						</li>
+					{% endfor %}
+				</ul>
+			{% endif %}
+
+			{# `posts` is a Timber PostQuery, which extends ArrayObject: Countable,
+			   but an object, so plain `{% if posts %}` is true even when it holds
+			   nothing and the empty state below is unreachable. `|length` counts. #}
+			{% if posts|length %}
+				<ul class="work-archive__grid">
+					{% for post in posts %}
+						<li>
+							{% include 'partials/ui/project-card.twig' with { post: post, level: section.heading ? 3 : 2 } only %}
+						</li>
+					{% endfor %}
+				</ul>
+
+				{% include 'partials/ui/pagination.twig' with { pagination: posts.pagination(3) } only %}
+			{% else %}
+				<p class="work-archive__empty">אין כאן פרויקטים עדיין.</p>
+			{% endif %}
+
+		</div>
+	</section>
+{% endif %}

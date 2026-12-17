@@ -545,6 +545,117 @@
       grid-template-columns: repeat(4, 1fr);
     }
   }
+
+  // The count follows the content where it is not the frame's four: three
+  // steps fill the row, and five sit 3 + 2 until there is room for one row
+  // of five. Pinned per count, for the reason the grids above are pinned.
+  &__list--3,
+  &__list--5 {
+    @include from($bp-desktop) {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  &__list--5 {
+    @include from($bp-laptop) {
+      grid-template-columns: repeat(5, 1fr);
+    }
+  }
+
+  // `style: timeline` — the header holds the start edge and the steps run
+  // down beside it, one per row, the number in a column of its own. For
+  // steps whose descriptions are sentences rather than labels.
+  &__inner--timeline {
+    @include from($bp-desktop) {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--space-3xl);
+      align-items: start;
+    }
+  }
+
+  &__list--timeline {
+    @include from($bp-tablet) {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+
+    .process-step {
+      padding-block: var(--space-lg);
+
+      @include from($bp-tablet) {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        column-gap: var(--space-xl);
+        row-gap: var(--space-xs);
+      }
+    }
+
+    .process-step__number {
+      @include from($bp-tablet) {
+        grid-row: 1 / span 2;
+      }
+    }
+
+    .process-step__body {
+      @include text-body;
+    }
+  }
+
+  // `style: track` — one line with a point per step: down the start edge
+  // below desktop, across the top from it. The columns touch, so the steps'
+  // own rules join into the line.
+  &__list--track {
+    gap: 0;
+
+    @include from($bp-tablet) {
+      grid-template-columns: 1fr;
+    }
+
+    @include from($bp-desktop) {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+    }
+
+    .process-step {
+      position: relative;
+      padding-block: 0 var(--space-xl);
+      padding-inline-start: var(--space-xl);
+      border-block-start: 0;
+      border-inline-start: 1px solid var(--color-border-strong);
+
+      @include from($bp-desktop) {
+        padding-block: var(--space-xl) 0;
+        padding-inline: 0 var(--space-lg);
+        border-inline-start: 0;
+        border-block-start: 1px solid var(--color-border-strong);
+      }
+
+      // The point sits on the line: centred on the start edge's rule below
+      // desktop, on the top rule from it.
+      &::before {
+        content: "";
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-start: calc(var(--space-sm) / -2);
+        inline-size: var(--space-sm);
+        block-size: var(--space-sm);
+        background-color: var(--color-brand-ember);
+        border-radius: var(--radius-full);
+
+        @include from($bp-desktop) {
+          inset-block-start: calc(var(--space-sm) / -2);
+          inset-inline-start: 0;
+        }
+      }
+    }
+
+    .process-step__number {
+      color: var(--color-text-muted);
+      font-size: var(--text-size-body-lg);
+    }
+  }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -637,6 +748,57 @@
 
     @include from($bp-tablet) {
       grid-template-columns: repeat(2, 1fr);
+    }
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// work-featured
+// ─────────────────────────────────────────────────────────────────────────────
+
+// No frame of its own: `work-selected`'s header over a single column of
+// `project-feature` cards, on the same raised ground. One card per row, so a
+// type with one project and a type with three both fill the band.
+.work-featured {
+  background-color: var(--color-surface-raised);
+
+  @include section-spacing;
+
+  &__inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xl);
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xl);
+  }
+
+  // `rows`: the picture changes side from card to card. `order`, not a
+  // reversed row — the copy stays first in the DOM.
+  &--rows &__list > li:nth-child(even) .project-feature__media {
+    @include from($bp-desktop) {
+      order: -1;
+    }
+  }
+
+  // `spotlight` is one project across the page's own ground, so the band is
+  // not raised a second time under a raised card.
+  &--spotlight {
+    background-color: transparent;
+  }
+
+  // `columns`: three short cards side by side from desktop. One across below
+  // it — two would leave the third alone on a row.
+  &--columns &__list {
+    display: grid;
+    gap: var(--space-lg);
+    grid-template-columns: 1fr;
+
+    @include from($bp-desktop) {
+      grid-template-columns: repeat(3, 1fr);
     }
   }
 }
@@ -778,6 +940,107 @@
     color: var(--color-text-secondary);
 
     @include text-body-lg;
+  }
+
+  // "למי זה מתאים" on a work type's page: a label and a few short lines under
+  // the intro. The marker is `rich-text`'s accent hyphen, and for its reason:
+  // a string marker keeps the list a list.
+  &__points {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    max-inline-size: var(--size-measure);
+    margin-block-start: var(--space-md);
+    padding-block-start: var(--space-lg);
+    border-block-start: 1px solid var(--color-border-subtle);
+  }
+
+  &__points-label {
+    color: var(--color-text-muted);
+
+    @include text-mono-label;
+  }
+
+  &__points-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    padding-inline-start: var(--space-md);
+    color: var(--color-text-primary);
+    list-style-type: "-";
+
+    @include text-body;
+
+    li {
+      padding-inline-start: var(--space-xs);
+    }
+
+    li::marker {
+      color: var(--color-text-accent);
+    }
+  }
+
+  // `points_style: panel` — the list leaves the column and becomes a raised
+  // panel on the end edge, level with the copy. From desktop only; below it,
+  // it is a panel under the intro. The children stay direct children of the
+  // band (reveal.js staggers them), so the panel is placed by grid lines
+  // rather than wrapped in a column of its own.
+  &--panel &__points {
+    padding: var(--space-lg);
+    border-block-start: 0;
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-lg);
+
+    @include raised-over-image;
+  }
+
+  &--panel {
+    @include from($bp-desktop) {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      column-gap: var(--space-3xl);
+      align-content: center;
+
+      > * {
+        grid-column: 1;
+      }
+
+      .page-hero__points {
+        grid-column: 2;
+        grid-row: 1 / span 3;
+        align-self: center;
+        margin-block-start: 0;
+        padding: var(--space-xl);
+      }
+    }
+  }
+
+  // `points_style: cards` — each line is a small card, three across from
+  // tablet, the full width of the container.
+  &--cards &__points {
+    max-inline-size: none;
+    border-block-start: 0;
+    padding-block-start: var(--space-sm);
+  }
+
+  &--cards &__points-list {
+    display: grid;
+    gap: var(--space-md);
+    grid-template-columns: 1fr;
+    padding-inline-start: 0;
+    list-style-type: none;
+
+    @include from($bp-tablet) {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    li {
+      padding: var(--space-lg);
+      background-color: var(--color-surface-raised);
+      border: 1px solid var(--color-border-subtle);
+      border-block-start-color: var(--color-border-accent);
+      border-radius: var(--radius-md);
+    }
   }
 }
 
@@ -1696,8 +1959,12 @@
 
   // The page-hero is its own full-bleed band above this one now — Figma runs
   // the photo edge to edge behind it — and that band's own bottom padding is
-  // the gap to the filter row. Without this the two paddings stack.
-  padding-block-start: 0;
+  // the gap to the filter row. Without this the two paddings stack. Only
+  // straight under the hero: on a work type's page the grid is a row among
+  // others (2026-12-13) and keeps its own top padding there.
+  .page-hero-section + & {
+    padding-block-start: 0;
+  }
 
   // With a photo, though, that padding sits inside the picture, and the filter
   // row ended up touching the photo's bottom edge (task #218). Put a gap back

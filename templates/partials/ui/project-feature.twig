@@ -1,0 +1,91 @@
+{#
+	The large project card — `project-card` with room to say what the project
+	was. Expects a Timber post from the `work` type.
+
+	Everything on it is the project's own: its picture, its tags, and from its
+	case study the first two headed text blocks (the challenge, what was built)
+	and the stat row — `work_summary()`, inc/work-type.php. A project without
+	text blocks shows its excerpt; one without a stat row shows no figures.
+	Nothing is invented to fill a gap.
+
+	The copy is first in the DOM, so it is read first and sits on the start
+	edge; below desktop the picture is moved above it with `order`.
+
+	A plugin's card is its excerpt, then what it does as a short list — the
+	titles of its own capability cards — and its stat row.
+
+	`variant`: `spotlight` puts the picture across the top and the two blocks
+	side by side; `compact` is a short upright card — the excerpt and the
+	figures, without the blocks.
+
+	As on project-card, only the title carries the link and its ::after
+	stretches over the card.
+#}
+
+{% set summary = work_summary(post.id) %}
+{% set heading_level = level|default(3) %}
+
+<article class="project-feature{% if variant %} project-feature--{{ variant }}{% endif %}">
+
+	<div class="project-feature__body">
+
+		{% set tags = post.terms(post.post_type == 'plugin' ? 'plugin_tag' : 'work_tag') %}
+		{% if tags %}
+			<p class="project-feature__meta">
+				{% for tag in tags %}{{ tag.title }}{% if not loop.last %} · {% endif %}{% endfor %}
+			</p>
+		{% endif %}
+
+		<h{{ heading_level }} class="project-feature__title">
+			<a class="project-feature__link" href="{{ post.link }}"><bdi>{{ post.title }}</bdi></a>
+		</h{{ heading_level }}>
+
+		{% if summary.blocks and variant != 'compact' %}
+			<dl class="project-feature__blocks">
+				{% for block in summary.blocks %}
+					<div class="project-feature__block">
+						<dt class="project-feature__label">{{ block.heading }}</dt>
+						<dd class="project-feature__text">{{ block.text }}</dd>
+					</div>
+				{% endfor %}
+			</dl>
+		{% elseif post.excerpt %}
+			<p class="project-feature__text"><bdi>{{ post.excerpt }}</bdi></p>
+		{% endif %}
+
+		{% if summary.points and variant != 'compact' %}
+			<ul class="project-feature__points">
+				{% for point in summary.points %}
+					<li>{{ point }}</li>
+				{% endfor %}
+			</ul>
+		{% endif %}
+
+		{% if summary.stats %}
+			<ul class="project-feature__stats" role="list">
+				{% for stat in summary.stats %}
+					<li class="project-feature__stat">
+						<span class="project-feature__value"><span>{{ stat.value }}</span></span>
+						<span class="project-feature__stat-label">{{ stat.label }}</span>
+					</li>
+				{% endfor %}
+			</ul>
+		{% endif %}
+
+	</div>
+
+	{% if post.thumbnail %}
+		<div class="project-feature__media">
+			<img
+				src="{{ post.thumbnail.src('large') }}"
+				{% if post.thumbnail.srcset('large') %}srcset="{{ post.thumbnail.srcset('large') }}" sizes="(min-width: 64rem) 530px, 100vw"{% endif %}
+				alt="{{ post.thumbnail.alt|default(post.title) }}"
+				width="{{ post.thumbnail.width }}"
+				height="{{ post.thumbnail.height }}"
+				loading="lazy"
+				decoding="async"
+			>
+		</div>
+	{% endif %}
+
+</article>

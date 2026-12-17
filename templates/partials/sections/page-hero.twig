@@ -22,15 +22,22 @@
 	their chips (task #219, automation and plugins). Without it they stay in
 	the band, as on single plugins, products and case studies.
 
+	`points` with `points_label` is a short list under the intro — "למי זה
+	מתאים" on a work type's page (2026-12-13). Empty, nothing is printed.
+	`points_style` moves it: `panel` is a raised panel beside the copy from
+	desktop, `cards` a row of small cards under it. The markup is the same in
+	all three, so the reading order never changes.
+
 	`tag_chips` (a single plugin's `plugin_tag` terms, from page.twig) replace
 	the typed-in labels when there are any: links to /plugins/ filtered by
 	that tag.
 #}
 
 {% set photo = section.background_image and section.photo_layout %}
+{% set points_style = section.points_style in ['panel', 'cards'] ? section.points_style : 'list' %}
 
 <section class="page-hero-section{% if section.background_image %} page-hero-section--background{% endif %}{% if photo %} page-hero-section--photo{% endif %}">
-	<div class="container page-hero">
+	<div class="container page-hero{% if section.points and points_style != 'list' %} page-hero--{{ points_style }}{% endif %}">
 
 		{% if section.eyebrow %}
 			<p class="page-hero__eyebrow">{{ section.eyebrow }}</p>
@@ -44,6 +51,21 @@
 
 		{% if section.intro %}
 			<p class="page-hero__intro">{{ section.intro }}</p>
+		{% endif %}
+
+		{% if section.points %}
+			<div class="page-hero__points">
+				{% if section.points_label %}
+					<p class="page-hero__points-label" id="page-hero-points">{{ section.points_label }}</p>
+				{% endif %}
+				<ul class="page-hero__points-list" role="list"{% if section.points_label %} aria-labelledby="page-hero-points"{% endif %}>
+					{% for point in section.points %}
+						{% if point.text %}
+							<li>{{ point.text }}</li>
+						{% endif %}
+					{% endfor %}
+				</ul>
+			</div>
 		{% endif %}
 
 		{% if tag_chips %}
